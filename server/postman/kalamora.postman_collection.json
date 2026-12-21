@@ -1,0 +1,844 @@
+{
+    "info": {
+        "name": "Kalamora Server MVP",
+        "description": "Koleksi endpoint server Kalamora sesuai implementasi di server/routes dan docs/specs/server-core.md.\n\nUrutan pemakaian:\n1. Pastikan server lokal berjalan di {{baseUrl}} (default http://localhost:3000).\n2. Isi variable adminUsername dan adminPassword sesuai env seeder (ADMIN_USERNAME/ADMIN_PASSWORD), lalu jalankan Login Admin agar adminToken terisi.\n3. Jalankan Register User atau Login User untuk mengisi userToken, lalu cek Me (User).\n4. Jalankan List Active Templates untuk melihat template aktif. Untuk membuat template baru, jalankan Login Admin, lalu Create Template (pilih file gambar dan sesuaikan name/slots); templateId tersimpan otomatis.\n5. Untuk mengunggah foto, jalankan Create Photo (pilih file JPEG final sesuai dimensi template); photoId tersimpan otomatis. Lanjutkan dengan List My Photos dan Delete Photo.\n6. Request admin lain (Update Template, Replace Template Image, List Users, List Photos) memakai adminToken.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Health",
+            "item": [
+                {
+                    "name": "GET Health",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('status code 200', function () {",
+                                    "  pm.expect(pm.response.code).to.eql(200);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/health",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["health"]
+                        },
+                        "description": "Cek status server. Tidak memerlukan token.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Auth",
+            "item": [
+                {
+                    "name": "Register User",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('status code 201', function () {",
+                                    "  pm.expect(pm.response.code).to.eql(201);",
+                                    "});",
+                                    "const body = pm.response.json();",
+                                    "if (body.data && body.data.token) {",
+                                    "  pm.collectionVariables.set('userToken', body.data.token);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/auth/register",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "auth", "register"]
+                        },
+                        "description": "Daftar akun user baru. Role selalu user; token hasil register disimpan ke userToken.",
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"username\": \"demo_user\",\n  \"email\": \"demo@example.com\",\n  \"password\": \"Rahasia1!\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Login User",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('status code 200', function () {",
+                                    "  pm.expect(pm.response.code).to.eql(200);",
+                                    "});",
+                                    "const body = pm.response.json();",
+                                    "if (body.data && body.data.token) {",
+                                    "  pm.collectionVariables.set('userToken', body.data.token);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/auth/login",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "auth", "login"]
+                        },
+                        "description": "Login memakai username dan password. Token user disimpan ke userToken.",
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"username\": \"demo_user\",\n  \"password\": \"Rahasia1!\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Me (User)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('status code 200', function () {",
+                                    "  pm.expect(pm.response.code).to.eql(200);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/auth/me",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "auth", "me"]
+                        },
+                        "description": "Ambil data user yang sedang login dari Bearer userToken.",
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{userToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Login Admin",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('status code 200', function () {",
+                                    "  pm.expect(pm.response.code).to.eql(200);",
+                                    "});",
+                                    "const body = pm.response.json();",
+                                    "if (body.data && body.data.token) {",
+                                    "  pm.collectionVariables.set('adminToken', body.data.token);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/auth/login",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "auth", "login"]
+                        },
+                        "description": "Login admin memakai variable adminUsername/adminPassword (isi sesuai env seeder). Token disimpan ke adminToken.",
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"username\": \"{{adminUsername}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Me (Admin)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('status code 200', function () {",
+                                    "  pm.expect(pm.response.code).to.eql(200);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/auth/me",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "auth", "me"]
+                        },
+                        "description": "Ambil data admin yang sedang login dari Bearer adminToken.",
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{adminToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Templates",
+            "item": [
+                {
+                    "name": "List Active Templates (User)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('status code 200', function () {",
+                                    "  pm.expect(pm.response.code).to.eql(200);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/templates?page=1&limit=20",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "templates"],
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "description": "Halaman (default 1, minimal 1)"
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "20",
+                                    "description": "Jumlah per halaman (default 20, minimal 1, maksimal 100)"
+                                }
+                            ]
+                        },
+                        "description": "Daftar template aktif untuk user, diurutkan berdasarkan name.",
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{userToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Photos",
+            "item": [
+                {
+                    "name": "Create Photo",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('status code 201', function () {",
+                                    "  pm.expect(pm.response.code).to.eql(201);",
+                                    "});",
+                                    "const body = pm.response.json();",
+                                    "if (body.data && body.data.photo && body.data.photo.id !== undefined) {",
+                                    "  pm.collectionVariables.set('photoId', String(body.data.photo.id));",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/photos",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "photos"]
+                        },
+                        "description": "Unggah satu foto JPEG final (multipart form-data). Foto tersimpan dengan masa retensi 30 hari.",
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{userToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "image",
+                                    "type": "file",
+                                    "src": [],
+                                    "description": "File foto final JPEG maksimal 5 MB. Dimensi harus sama dengan template yang dipilih."
+                                },
+                                {
+                                    "key": "templateId",
+                                    "type": "text",
+                                    "value": "{{templateId}}",
+                                    "description": "ID template aktif. Tersimpan otomatis dari Create Template atau diisi manual."
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "List My Photos",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('status code 200', function () {",
+                                    "  pm.expect(pm.response.code).to.eql(200);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/photos?page=1&limit=20",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "photos"],
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "description": "Halaman (default 1, minimal 1)"
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "20",
+                                    "description": "Jumlah per halaman (default 20, maksimal 100)"
+                                }
+                            ]
+                        },
+                        "description": "Daftar foto milik user yang login dan belum kedaluwarsa.",
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{userToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Delete Photo",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('status code 204', function () {",
+                                    "  pm.expect(pm.response.code).to.eql(204);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/photos/{{photoId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "photos", "{{photoId}}"]
+                        },
+                        "description": "Hapus foto milik user (foto user lain atau yang sudah tidak ada dibalas 404).",
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{userToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Admin",
+            "item": [
+                {
+                    "name": "List Templates",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('status code 200', function () {",
+                                    "  pm.expect(pm.response.code).to.eql(200);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/admin/templates?page=1&limit=20",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "admin", "templates"],
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "description": "Halaman (default 1, minimal 1)"
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "20",
+                                    "description": "Jumlah per halaman (default 20, maksimal 100)"
+                                }
+                            ]
+                        },
+                        "description": "Daftar semua template termasuk yang nonaktif.",
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{adminToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Create Template",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('status code 201', function () {",
+                                    "  pm.expect(pm.response.code).to.eql(201);",
+                                    "});",
+                                    "const body = pm.response.json();",
+                                    "if (body.data && body.data.template && body.data.template.id !== undefined) {",
+                                    "  pm.collectionVariables.set('templateId', String(body.data.template.id));",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/admin/templates",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "admin", "templates"]
+                        },
+                        "description": "Buat template baru (multipart form-data). Field slots berisi JSON string, bukan object. ID template disimpan ke templateId.",
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{adminToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "image",
+                                    "type": "file",
+                                    "src": [],
+                                    "description": "File background template JPEG/PNG/WebP maksimal 10 MB."
+                                },
+                                {
+                                    "key": "name",
+                                    "type": "text",
+                                    "value": "Studio Classic",
+                                    "description": "Nama template, 3-60 karakter, unik tanpa membedakan huruf besar/kecil."
+                                },
+                                {
+                                    "key": "slots",
+                                    "type": "text",
+                                    "value": "[{\"x\":5,\"y\":5,\"w\":40,\"h\":40},{\"x\":55,\"y\":5,\"w\":40,\"h\":40}]",
+                                    "description": "JSON string array 1-6 slot {x,y,w,h} dalam persen 0-100, tidak overlap."
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Update Template",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('status code 200', function () {",
+                                    "  pm.expect(pm.response.code).to.eql(200);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/admin/templates/{{templateId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": [
+                                "api",
+                                "admin",
+                                "templates",
+                                "{{templateId}}"
+                            ]
+                        },
+                        "description": "Perbarui sebagian field template (name, slots, isActive). Minimal satu field diisi.",
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{adminToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Studio Classic Updated\",\n  \"slots\": [\n    {\n      \"x\": 5,\n      \"y\": 5,\n      \"w\": 40,\n      \"h\": 40\n    },\n    {\n      \"x\": 55,\n      \"y\": 5,\n      \"w\": 40,\n      \"h\": 40\n    }\n  ],\n  \"isActive\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Replace Template Image",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('status code 200', function () {",
+                                    "  pm.expect(pm.response.code).to.eql(200);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PUT",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/admin/templates/{{templateId}}/image",
+                            "host": ["{{baseUrl}}"],
+                            "path": [
+                                "api",
+                                "admin",
+                                "templates",
+                                "{{templateId}}",
+                                "image"
+                            ]
+                        },
+                        "description": "Ganti gambar background template. Gambar lama dijadwalkan hapus dari ImageKit.",
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{adminToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        },
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "image",
+                                    "type": "file",
+                                    "src": [],
+                                    "description": "File background template pengganti, JPEG/PNG/WebP maksimal 10 MB."
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "List Users",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('status code 200', function () {",
+                                    "  pm.expect(pm.response.code).to.eql(200);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/admin/users?page=1&limit=20",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "admin", "users"],
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "description": "Halaman (default 1, minimal 1)"
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "20",
+                                    "description": "Jumlah per halaman (default 20, maksimal 100)"
+                                }
+                            ]
+                        },
+                        "description": "Daftar user publik tanpa password_hash.",
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{adminToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "List Photos",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('status code 200', function () {",
+                                    "  pm.expect(pm.response.code).to.eql(200);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/admin/photos?page=1&limit=20",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "admin", "photos"],
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "description": "Halaman (default 1, minimal 1)"
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "20",
+                                    "description": "Jumlah per halaman (default 20, maksimal 100)"
+                                }
+                            ]
+                        },
+                        "description": "Daftar semua foto aktif dari semua user beserta owner dan snapshot template.",
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{adminToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        }
+    ],
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://localhost:3000",
+            "type": "string",
+            "description": "URL dasar server lokal Kalamora, default http://localhost:3000."
+        },
+        {
+            "key": "userToken",
+            "value": "",
+            "type": "string",
+            "description": "Bearer token user biasa. Terisi otomatis oleh Register User atau Login User."
+        },
+        {
+            "key": "adminToken",
+            "value": "",
+            "type": "string",
+            "description": "Bearer token admin. Terisi otomatis oleh Login Admin."
+        },
+        {
+            "key": "adminUsername",
+            "value": "",
+            "type": "string",
+            "description": "Username admin. Isi sama dengan ADMIN_USERNAME pada env seeder."
+        },
+        {
+            "key": "adminPassword",
+            "value": "",
+            "type": "string",
+            "description": "Password admin. Isi sama dengan ADMIN_PASSWORD pada env seeder."
+        },
+        {
+            "key": "templateId",
+            "value": "",
+            "type": "string",
+            "description": "ID template untuk request admin/photos. Terisi otomatis oleh Create Template atau bisa diisi manual."
+        },
+        {
+            "key": "photoId",
+            "value": "",
+            "type": "string",
+            "description": "ID foto untuk Delete Photo. Terisi otomatis oleh Create Photo atau bisa diisi manual."
+        }
+    ]
+}
