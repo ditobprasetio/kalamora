@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Kalamora app icon">
+  <title>Kalamora app icon</title>
+  <rect width="512" height="512" rx="112" fill="#1B3350"/>
+  <g transform="translate(69.333 69.333) scale(1.458333)">
+    <rect x="56" y="32" width="40" height="192" fill="#F0E8D8"/>
+    <path d="M116 104L200 32L200 80L116 152L200 224L200 176Z" fill="#F0E8D8"/>
+    <rect x="101" y="104" width="10" height="48" fill="#F03A2A"/>
+  </g>
+</svg>

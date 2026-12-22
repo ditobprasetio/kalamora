@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 64" role="img" aria-label="Kalamora sonic cue">
+  <title>Kalamora sonic cue</title>
+  <rect x="16" y="24" width="2" height="16" fill="#1B3350"/>
+  <rect x="40" y="24" width="2" height="16" fill="#1B3350"/>
+  <rect x="64" y="24" width="2" height="16" fill="#1B3350"/>
+  <rect x="88" y="24" width="2" height="16" fill="#1B3350"/>
+  <rect x="112" y="24" width="2" height="16" fill="#1B3350"/>
+  <path d="M136 32H208" stroke="#1B3350" stroke-width="1.5"/>
+  <rect x="136" y="26" width="2" height="12" fill="#1B3350"/>
+  <rect x="206" y="26" width="2" height="12" fill="#1B3350"/>
+  <g stroke="#F03A2A" stroke-width="2" stroke-linecap="round">
+    <path d="M280 16V6M280 48V58M264 32H254M296 32H306M268.7 20.7L261.6 13.6M291.3 43.3L298.4 50.4M291.3 20.7L298.4 13.6M268.7 43.3L261.6 50.4"/>
+  </g>
+  <circle cx="280" cy="32" r="2.5" fill="#F03A2A"/>
+</svg>

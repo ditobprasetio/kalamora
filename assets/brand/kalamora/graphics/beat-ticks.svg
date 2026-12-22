@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 48" role="img" aria-label="Kalamora beat ticks">
+  <title>Kalamora beat ticks</title>
+  <rect x="16" y="8" width="2" height="32" fill="#F03A2A"/>
+  <rect x="48" y="16" width="2" height="16" fill="#1B3350"/>
+  <rect x="80" y="16" width="2" height="16" fill="#1B3350"/>
+  <rect x="112" y="16" width="2" height="16" fill="#1B3350"/>
+  <rect x="144" y="16" width="2" height="16" fill="#1B3350"/>
+  <rect x="176" y="16" width="2" height="16" fill="#1B3350"/>
+  <rect x="208" y="16" width="2" height="16" fill="#1B3350"/>
+  <rect x="240" y="16" width="2" height="16" fill="#1B3350"/>
+</svg>
