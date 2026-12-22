@@ -1,14 +1,21 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { motion, type MotionProps } from 'motion/react'
 import { DummyPhoto } from '../components/DummyPhoto'
 import { Icon } from '../components/Icon'
 import { TemplateArt, TemplateBackground } from '../components/TemplateArt'
-import type { DummyShot, Slot, Template } from '../data/types'
+import type { DummyShot, Slot, SlotTransform, Template } from '../data/types'
 import { playSave, playShutter, playTick, unlockAudio } from '../lib/audio'
 import { useReducedMotion } from '../lib/hooks'
 import { ease } from '../lib/motion'
 import { shotsForSlots } from '../lib/slots'
+import {
+  clampTransform,
+  DEFAULT_TRANSFORM,
+  MAX_SCALE,
+  MIN_SCALE,
+  transformCss,
+} from '../lib/transform'
 import { RESULT_EJECT_MS } from '../lib/wait'
 import {
   readMutedPreference,
@@ -17,6 +24,10 @@ import {
 } from '../store/useAppStore'
 
 type Stage = 'summary' | 'shoot' | 'select' | 'place' | 'eject' | 'preview'
+
+interface SlotPlacement extends SlotTransform {
+  shotId: string
+}
 
 function stageMotion(reduced: boolean): MotionProps {
   if (reduced) return {}
@@ -121,8 +132,9 @@ function PhotoboothSession({
   const [shotIndex, setShotIndex] = useState(0)
   const [shots, setShots] = useState<DummyShot[]>([])
   const [selectedIds, setSelectedIds] = useState<string[]>([])
-  const [placements, setPlacements] = useState<Record<string, string>>({})
+  const [placements, setPlacements] = useState<Record<string, SlotPlacement>>({})
   const [activePhotoId, setActivePhotoId] = useState<string | null>(null)
+  const [adjustSlotId, setAdjustSlotId] = useState<string | null>(null)
   const [facing, setFacing] = useState<Facing>('front')
   const [muted, setMuted] = useState(readMutedPreference)
   const [saving, setSaving] = useState(false)
@@ -181,9 +193,20 @@ function PhotoboothSession({
     .filter((shot): shot is DummyShot => Boolean(shot))
 
   const previewShots = template.slots.map((slot) => {
-    const id = placements[slot.id]
-    if (!id) return null
-    return shots.find((shot) => shot.id === id) ?? null
+    const placement = placements[slot.id]
+    if (!placement) return null
+    return shots.find((shot) => shot.id === placement.shotId) ?? null
+  })
+
+  const previewTransforms = template.slots.map((slot) => {
+    const placement = placements[slot.id]
+    return placement
+      ? {
+          offsetX: placement.offsetX,
+          offsetY: placement.offsetY,
+          scale: placement.scale,
+        }
+      : DEFAULT_TRANSFORM
   })
 
   const resetSession = () => {
@@ -195,6 +218,7 @@ function PhotoboothSession({
     setSelectedIds([])
     setPlacements({})
     setActivePhotoId(null)
+    setAdjustSlotId(null)
     setSaving(false)
   }
 
@@ -225,23 +249,48 @@ function PhotoboothSession({
   const handleSlotTap = (slot: Slot) => {
     if (activePhotoId) {
       setPlacements((previous) => {
-        const next: Record<string, string> = {}
-        for (const [slotId, photoId] of Object.entries(previous)) {
-          if (photoId !== activePhotoId) next[slotId] = photoId
+        const next: Record<string, SlotPlacement> = {}
+        for (const [slotId, placement] of Object.entries(previous)) {
+          if (placement.shotId !== activePhotoId) next[slotId] = placement
         }
-        next[slot.id] = activePhotoId
+        next[slot.id] = { shotId: activePhotoId, ...DEFAULT_TRANSFORM }
         return next
       })
       setActivePhotoId(null)
+      setAdjustSlotId(null)
       return
     }
     if (placements[slot.id]) {
-      setPlacements((previous) => {
-        const next = { ...previous }
-        delete next[slot.id]
-        return next
-      })
+      setAdjustSlotId(slot.id)
+      return
     }
+    setAdjustSlotId(null)
+  }
+
+  const handleAdjustTransform = (slot: Slot, next: SlotTransform) => {
+    const clamped = clampTransform(next, slot, template.width, template.height)
+    setPlacements((previous) => {
+      const current = previous[slot.id]
+      if (!current) return previous
+      return { ...previous, [slot.id]: { ...current, ...clamped } }
+    })
+  }
+
+  const handleResetSlot = (slot: Slot) => {
+    setPlacements((previous) => {
+      const current = previous[slot.id]
+      if (!current) return previous
+      return { ...previous, [slot.id]: { ...current, ...DEFAULT_TRANSFORM } }
+    })
+  }
+
+  const handleRemoveSlot = (slot: Slot) => {
+    setPlacements((previous) => {
+      const next = { ...previous }
+      delete next[slot.id]
+      return next
+    })
+    setAdjustSlotId((previous) => (previous === slot.id ? null : previous))
   }
 
   const handleSave = () => {
@@ -252,6 +301,7 @@ function PhotoboothSession({
       shots: previewShots.map((shot) =>
         shot ? { id: shot.id, seed: shot.seed, index: shot.index } : null,
       ),
+      transforms: previewTransforms,
     })
     if (!saved) {
       setSaving(false)
@@ -277,7 +327,9 @@ function PhotoboothSession({
           : stage === 'place'
             ? activePhotoId
               ? 'Tap a slot to place the photo.'
-              : `Fill ${slotCount} slots.`
+              : adjustSlotId
+                ? 'Adjusting photo. Drag or zoom in the slot, then press Done.'
+                : `Fill ${slotCount} slots.`
             : stage === 'eject'
               ? 'Developing your strip…'
               : 'Session result preview.'
@@ -611,6 +663,7 @@ function PhotoboothSession({
                 onClick={() => {
                   setPlacements({})
                   setActivePhotoId(null)
+                  setAdjustSlotId(null)
                   setStage('place')
                 }}
                 className="btn btn-primary w-full whitespace-nowrap sm:w-auto"
@@ -627,18 +680,34 @@ function PhotoboothSession({
             shots={shots}
             selectedShots={selectedShots}
             placements={placements}
+            transforms={previewTransforms}
             activePhotoId={activePhotoId}
+            adjustSlotId={adjustSlotId}
             filledCount={filledCount}
-            onSelectPhoto={(shotId) =>
-              setActivePhotoId((previous) => (previous === shotId ? null : shotId))
-            }
+            onSelectPhoto={(shotId) => {
+              setAdjustSlotId(null)
+              setActivePhotoId((previous) =>
+                previous === shotId ? null : shotId,
+              )
+            }}
             onSlotTap={handleSlotTap}
-            onContinue={() => setStage(reducedMotion ? 'preview' : 'eject')}
+            onAdjustTransform={handleAdjustTransform}
+            onResetSlot={handleResetSlot}
+            onRemoveSlot={handleRemoveSlot}
+            onDoneAdjust={() => setAdjustSlotId(null)}
+            onContinue={() => {
+              setAdjustSlotId(null)
+              setStage(reducedMotion ? 'preview' : 'eject')
+            }}
           />
         )}
 
         {stage === 'eject' && (
-          <EjectStage template={template} shots={previewShots} />
+          <EjectStage
+            template={template}
+            shots={previewShots}
+            transforms={previewTransforms}
+          />
         )}
 
         {stage === 'preview' && (
@@ -692,6 +761,7 @@ function PhotoboothSession({
                   height={template.height}
                   slots={template.slots}
                   shots={previewShots}
+                  transforms={previewTransforms}
                   animateSlots
                   framed={false}
                 />
@@ -707,9 +777,10 @@ function PhotoboothSession({
 interface EjectStageProps {
   template: Template
   shots: Array<DummyShot | null>
+  transforms: SlotTransform[]
 }
 
-function EjectStage({ template, shots }: EjectStageProps) {
+function EjectStage({ template, shots, transforms }: EjectStageProps) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-5 py-4">
       <div className="w-full max-w-[240px] sm:max-w-[280px]">
@@ -740,6 +811,7 @@ function EjectStage({ template, shots }: EjectStageProps) {
                 height={template.height}
                 slots={template.slots}
                 shots={shots}
+                transforms={transforms}
                 framed={false}
               />
             </div>
@@ -760,12 +832,29 @@ interface PlaceStageProps {
   template: Template
   shots: DummyShot[]
   selectedShots: DummyShot[]
-  placements: Record<string, string>
+  placements: Record<string, SlotPlacement>
+  transforms: SlotTransform[]
   activePhotoId: string | null
+  adjustSlotId: string | null
   filledCount: number
   onSelectPhoto: (shotId: string) => void
   onSlotTap: (slot: Slot) => void
+  onAdjustTransform: (slot: Slot, transform: SlotTransform) => void
+  onResetSlot: (slot: Slot) => void
+  onRemoveSlot: (slot: Slot) => void
+  onDoneAdjust: () => void
   onContinue: () => void
+}
+
+interface DragState {
+  pointerId: number
+  startX: number
+  startY: number
+  offsetX: number
+  offsetY: number
+  scale: number
+  width: number
+  height: number
 }
 
 function PlaceStage({
@@ -773,16 +862,90 @@ function PlaceStage({
   shots,
   selectedShots,
   placements,
+  transforms,
   activePhotoId,
+  adjustSlotId,
   filledCount,
   onSelectPhoto,
   onSlotTap,
+  onAdjustTransform,
+  onResetSlot,
+  onRemoveSlot,
+  onDoneAdjust,
   onContinue,
 }: PlaceStageProps) {
   const slotBorder = 'border-ink-inverse'
   const slotText = 'text-ink-inverse'
-  const placedIds = new Set(Object.values(placements))
+  const placedIds = new Set(
+    Object.values(placements).map((placement) => placement.shotId),
+  )
   const activeShot = selectedShots.find((shot) => shot.id === activePhotoId)
+  const dragRef = useRef<DragState | null>(null)
+  const adjustIndex = template.slots.findIndex((slot) => slot.id === adjustSlotId)
+  const adjustSlot = adjustIndex >= 0 ? template.slots[adjustIndex] : null
+  const adjustPlacement = adjustSlot ? placements[adjustSlot.id] : undefined
+  const adjustShot = adjustPlacement
+    ? shots.find((shot) => shot.id === adjustPlacement.shotId) ?? null
+    : null
+  const adjustTransform =
+    adjustIndex >= 0 ? transforms[adjustIndex] ?? DEFAULT_TRANSFORM : DEFAULT_TRANSFORM
+
+  const handlePointerDown = (
+    event: ReactPointerEvent<HTMLButtonElement>,
+    slot: Slot,
+    index: number,
+  ) => {
+    if (adjustSlotId !== slot.id || !placements[slot.id]) return
+    if (event.pointerType === 'mouse' && event.button !== 0) return
+    const rect = event.currentTarget.getBoundingClientRect()
+    const transform = transforms[index] ?? DEFAULT_TRANSFORM
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      offsetX: transform.offsetX,
+      offsetY: transform.offsetY,
+      scale: transform.scale,
+      width: rect.width,
+      height: rect.height,
+    }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+
+  const handlePointerMove = (
+    event: ReactPointerEvent<HTMLButtonElement>,
+    slot: Slot,
+  ) => {
+    const drag = dragRef.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+    if (drag.width <= 0 || drag.height <= 0) return
+    const deltaX = (event.clientX - drag.startX) / drag.width
+    const deltaY = (event.clientY - drag.startY) / drag.height
+    onAdjustTransform(slot, {
+      offsetX: drag.offsetX + deltaX,
+      offsetY: drag.offsetY + deltaY,
+      scale: drag.scale,
+    })
+  }
+
+  const endDrag = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+    dragRef.current = null
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId)
+    }
+  }
+
+  const setZoom = (slot: Slot, scale: number) => {
+    const index = template.slots.findIndex((item) => item.id === slot.id)
+    const transform = transforms[index] ?? DEFAULT_TRANSFORM
+    const nextScale = Math.min(
+      MAX_SCALE,
+      Math.max(MIN_SCALE, Math.round(scale * 100) / 100),
+    )
+    onAdjustTransform(slot, { ...transform, scale: nextScale })
+  }
 
   return (
     <div className="flex flex-1 flex-col gap-5">
@@ -792,7 +955,7 @@ function PlaceStage({
             Place photos in slots
           </h1>
           <p className="mt-1 max-w-xl text-sm text-ink-inverse-muted">
-            Tap a photo, then tap a slot. Tap a filled slot to clear it.
+            Tap a photo, then tap a slot. Tap a filled slot to adjust it.
           </p>
         </div>
         <p className="mono-data border-2 border-ink-inverse px-3 py-1.5 text-sm">
@@ -808,37 +971,68 @@ function PlaceStage({
           >
             <TemplateBackground image={template.image} />
             {template.slots.map((slot, index) => {
-              const photoId = placements[slot.id]
-              const shot = photoId
-                ? shots.find((item) => item.id === photoId) ?? null
+              const placement = placements[slot.id]
+              const shot = placement
+                ? shots.find((item) => item.id === placement.shotId) ?? null
                 : null
+              const transform = transforms[index] ?? DEFAULT_TRANSFORM
+              const isAdjusting = adjustSlotId === slot.id
               return (
                 <button
                   key={slot.id}
                   type="button"
                   onClick={() => onSlotTap(slot)}
+                  onPointerDown={(event) => handlePointerDown(event, slot, index)}
+                  onPointerMove={(event) => handlePointerMove(event, slot)}
+                  onPointerUp={endDrag}
+                  onPointerCancel={endDrag}
                   aria-label={`Slot ${index + 1}${
                     shot ? ` with photo ${shot.index}` : ' empty'
                   }`}
-                  className={`absolute overflow-hidden border-2 text-left ${
-                    shot ? slotBorder : `border-dashed ${slotBorder}`
+                  aria-pressed={shot ? isAdjusting : undefined}
+                  className={`absolute overflow-hidden p-0 text-left ${
+                    isAdjusting ? 'z-10' : ''
                   }`}
                   style={{
                     left: `${slot.x}%`,
                     top: `${slot.y}%`,
                     width: `${slot.w}%`,
                     height: `${slot.h}%`,
+                    touchAction: isAdjusting ? 'none' : undefined,
                   }}
                 >
                   {shot ? (
                     <div key={shot.id} className="slot-snap h-full w-full">
-                      <DummyPhoto shot={shot} />
+                      <div
+                        className="h-full w-full origin-center"
+                        style={{ transform: transformCss(transform) }}
+                      >
+                        <DummyPhoto shot={shot} />
+                      </div>
                     </div>
                   ) : (
                     <span
                       className={`mono-data absolute left-1.5 top-1.5 text-xs font-semibold ${slotText}`}
                     >
                       {String(index + 1).padStart(2, '0')}
+                    </span>
+                  )}
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-0 border-2 ${
+                      shot
+                        ? isAdjusting
+                          ? 'border-accent'
+                          : slotBorder
+                        : `border-dashed ${slotBorder}`
+                    }`}
+                  />
+                  {shot && isAdjusting && (
+                    <span
+                      aria-hidden="true"
+                      className="mono-data pointer-events-none absolute bottom-0 left-0 right-0 bg-accent-strong px-1 py-0.5 text-center text-[10px] font-semibold text-ink-inverse"
+                    >
+                      Adjusting
                     </span>
                   )}
                 </button>
@@ -848,6 +1042,93 @@ function PlaceStage({
         </div>
 
         <div className="flex min-w-0 flex-col gap-3">
+          {adjustSlot && adjustPlacement && adjustShot && (
+            <section
+              aria-label={`Adjust photo in slot ${adjustIndex + 1}`}
+              className="border-2 border-accent p-3 sm:p-4"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <h2 className="text-lg font-semibold">Adjust photo</h2>
+                  <p className="mono-data mt-0.5 text-xs text-ink-inverse-muted">
+                    Slot {String(adjustIndex + 1).padStart(2, '0')} · Photo{' '}
+                    {adjustShot.index}
+                  </p>
+                </div>
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className="mono-data text-sm font-semibold"
+                >
+                  {Math.round(adjustTransform.scale * 100)}%
+                </p>
+              </div>
+              <p className="mt-2 text-sm text-ink-inverse-muted">
+                Drag the photo inside the slot to reposition it. Zoom in to pan
+                further without leaving gaps.
+              </p>
+              <div className="mt-3 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setZoom(adjustSlot, adjustTransform.scale - 0.1)}
+                  disabled={adjustTransform.scale <= MIN_SCALE}
+                  aria-label="Zoom out"
+                  className="btn btn-inverse-outline size-11 shrink-0 px-0 text-lg"
+                >
+                  −
+                </button>
+                <label className="flex min-h-11 min-w-0 flex-1 items-center">
+                  <span className="sr-only">Zoom</span>
+                  <input
+                    type="range"
+                    min={MIN_SCALE}
+                    max={MAX_SCALE}
+                    step={0.01}
+                    value={adjustTransform.scale}
+                    onChange={(event) =>
+                      setZoom(adjustSlot, Number(event.target.value))
+                    }
+                    aria-label={`Zoom photo in slot ${adjustIndex + 1}`}
+                    aria-valuetext={`${Math.round(adjustTransform.scale * 100)} percent`}
+                    className="h-11 w-full min-w-0 cursor-pointer accent-[var(--color-accent)]"
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setZoom(adjustSlot, adjustTransform.scale + 0.1)}
+                  disabled={adjustTransform.scale >= MAX_SCALE}
+                  aria-label="Zoom in"
+                  className="btn btn-inverse-outline size-11 shrink-0 px-0 text-lg"
+                >
+                  +
+                </button>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => onResetSlot(adjustSlot)}
+                  className="btn btn-inverse-outline"
+                >
+                  Reset
+                </button>
+                <button
+                  type="button"
+                  onClick={onDoneAdjust}
+                  className="btn btn-primary"
+                >
+                  Done
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onRemoveSlot(adjustSlot)}
+                  className="btn btn-inverse-outline"
+                >
+                  Remove from slot
+                </button>
+              </div>
+            </section>
+          )}
+
           <p className="mono-label text-ink-inverse-muted">Chosen photos</p>
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-2">
             {selectedShots.map((shot) => {

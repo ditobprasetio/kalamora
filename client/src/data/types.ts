@@ -1,5 +1,11 @@
 export type Role = 'user' | 'admin'
 
+export interface SlotTransform {
+  offsetX: number
+  offsetY: number
+  scale: number
+}
+
 export interface UserRecord {
   username: string
   email: string
@@ -49,6 +55,7 @@ export interface GalleryPhoto {
   height: number
   slots: Slot[]
   shots: Array<DummyShot | null>
+  transforms: SlotTransform[]
   createdAt: string
   expiresAt: string
 }

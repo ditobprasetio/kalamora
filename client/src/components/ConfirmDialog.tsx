@@ -44,7 +44,7 @@ export function ConfirmDialog({
       {open && (
         <motion.div
           key="confirm-dialog-backdrop"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-4"
+          className="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-ink/70 p-4"
           role="presentation"
           initial={reducedMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -63,11 +63,14 @@ export function ConfirmDialog({
             initial={reducedMotion ? false : { opacity: 0, y: 12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: reducedMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full max-w-sm rounded-pill border-2 border-ink bg-surface text-ink"
+            className="my-auto w-full max-w-sm max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-brand border-2 border-ink bg-surface text-ink"
           >
-            <div className="p-5">
-              <div className="flex items-start justify-between gap-3">
-                <h2 id="confirm-dialog-title" className="text-lg font-semibold leading-snug">
+            <div className="p-5 sm:p-6">
+              <div className="flex items-start justify-between gap-4">
+                <h2
+                  id="confirm-dialog-title"
+                  className="min-w-0 break-words text-lg font-semibold leading-snug"
+                >
                   {title}
                 </h2>
                 <button
@@ -81,11 +84,11 @@ export function ConfirmDialog({
                 </button>
               </div>
               {children && (
-                <div id="confirm-dialog-body" className="mt-2 text-sm text-ink-muted">
+                <div id="confirm-dialog-body" className="mt-3 text-sm leading-relaxed text-ink-muted">
                   {children}
                 </div>
               )}
-              <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end sm:gap-3">
                 <button
                   ref={cancelRef}
                   type="button"
