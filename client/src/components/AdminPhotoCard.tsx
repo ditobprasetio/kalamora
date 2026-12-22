@@ -37,6 +37,7 @@ export function AdminPhotoCard({
             height={photo.height}
             slots={photo.slots}
             shots={photo.shots}
+            transforms={photo.transforms}
             framed={false}
             className="border border-border-subtle"
           />

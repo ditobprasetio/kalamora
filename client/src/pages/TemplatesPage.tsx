@@ -1,16 +1,46 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
+import { motion } from 'motion/react'
 import { Icon } from '../components/Icon'
-import { TemplateArt } from '../components/TemplateArt'
-import { Reveal, Stagger, StaggerLi } from '../components/Motion'
+import { TemplateFrame } from '../components/TemplateArt'
+import { Reveal } from '../components/Motion'
 import { SplitReveal } from '../components/SplitReveal'
 import { GridLines } from '../components/Technical'
+import { useReducedMotion } from '../lib/hooks'
 import { shotsForSlots } from '../lib/slots'
 import { useAppStore } from '../store/useAppStore'
+
+function circularOffset(index: number, activeIndex: number, count: number): number {
+  if (count <= 1) return 0
+  const half = Math.floor(count / 2)
+  return ((index - activeIndex + half + count) % count) - half
+}
 
 export function TemplatesPage() {
   const user = useAppStore((state) => state.user)
   const templates = useAppStore((state) => state.templates)
   const activeTemplates = templates.filter((template) => template.active)
+  const reducedMotion = useReducedMotion()
+  const [activeIndex, setActiveIndex] = useState(0)
+  const templateCount = activeTemplates.length
+  const safeIndex = templateCount === 0 ? 0 : Math.min(activeIndex, templateCount - 1)
+  const activeTemplate = activeTemplates[safeIndex]
+
+  const goTo = (index: number) => {
+    if (templateCount < 2) return
+    setActiveIndex(((index % templateCount) + templateCount) % templateCount)
+  }
+
+  const step = (delta: number) => {
+    if (templateCount < 2) return
+    setActiveIndex((current) => {
+      const base = Math.min(current, templateCount - 1)
+      return (base + delta + templateCount) % templateCount
+    })
+  }
+
+  const slotCount = activeTemplate?.slots.length ?? 0
+  const shotCount = shotsForSlots(slotCount)
 
   return (
     <div className="flex flex-col gap-8">
@@ -85,52 +115,160 @@ export function TemplatesPage() {
               {activeTemplates.length === 1 ? 'template' : 'templates'}
             </p>
           </div>
-          <Stagger>
-            <ul className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-            {activeTemplates.map((template, index) => {
-              const slotCount = template.slots.length
-              const shotCount = shotsForSlots(slotCount)
-              return (
-                <StaggerLi key={template.id} className="flex min-w-0 flex-col border-t-2 border-ink pt-3">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="font-mono text-2xl font-semibold leading-none text-accent-strong">
-                      {String(index + 1).padStart(2, '0')}
-                    </span>
-                    <span className="mono-data border border-ink px-2 py-0.5 text-xs">
-                      {slotCount} {slotCount === 1 ? 'slot' : 'slots'}
-                    </span>
-                  </div>
-                  <div className="mt-3 border-2 border-ink bg-surface-raised p-1.5">
-                    <TemplateArt
-                      image={template.image}
-                      width={template.width}
-                      height={template.height}
-                      slots={template.slots}
-                      framed={false}
-                      className="border border-border-subtle"
-                    />
-                  </div>
-                  <div className="flex flex-1 flex-col pt-4">
-                    <h3 className="text-xl font-semibold leading-snug">
-                      {template.name}
-                    </h3>
-                    <p className="mt-1 text-sm text-ink-muted">
-                      {shotCount} {shotCount === 1 ? 'shot' : 'shots'}. 5-second
-                      countdown, 2-second gap.
-                    </p>
-                    <Link
-                      to={`/photobooth/${template.id}`}
-                      className="btn btn-primary mt-4 w-full"
+
+          {activeTemplate && (
+            <div className="grid gap-6 lg:grid-cols-12 lg:items-center">
+              <div className="flex min-w-0 flex-col gap-4 lg:col-span-5">
+                <div
+                  role="group"
+                  aria-roledescription="carousel"
+                  aria-label="Active template cards"
+                  tabIndex={0}
+                  onKeyDown={(event) => {
+                    if (event.key === 'ArrowLeft') {
+                      event.preventDefault()
+                      step(-1)
+                    } else if (event.key === 'ArrowRight') {
+                      event.preventDefault()
+                      step(1)
+                    }
+                  }}
+                  className="relative mx-auto aspect-[4/5] w-full max-w-[280px] touch-pan-y focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-focus)] sm:max-w-[340px]"
+                >
+                  {activeTemplates.map((template, index) => {
+                    const offset = circularOffset(index, safeIndex, templateCount)
+                    const distance = Math.abs(offset)
+                    const visible = distance <= 2
+                    const isActive = index === safeIndex
+                    return (
+                      <motion.div
+                        key={template.id}
+                        aria-hidden={!isActive}
+                        drag={isActive && templateCount > 1 ? 'x' : false}
+                        dragConstraints={{ left: 0, right: 0 }}
+                        dragElastic={0.16}
+                        dragMomentum={false}
+                        onDragEnd={(_, info) => {
+                          if (templateCount < 2) return
+                          if (info.offset.x < -48 || info.velocity.x < -400) step(1)
+                          else if (info.offset.x > 48 || info.velocity.x > 400) step(-1)
+                        }}
+                        animate={{
+                          x: offset * 26,
+                          y: Math.min(distance, 2) * 10,
+                          scale: 1 - Math.min(distance, 2) * 0.05,
+                          rotate: offset * 2,
+                          opacity: visible ? 1 : 0,
+                        }}
+                        transition={
+                          reducedMotion
+                            ? { duration: 0 }
+                            : { type: 'spring', stiffness: 280, damping: 32 }
+                        }
+                        style={{
+                          zIndex: 30 - distance,
+                          pointerEvents: isActive ? 'auto' : 'none',
+                          cursor: isActive && templateCount > 1 ? 'grab' : 'default',
+                        }}
+                        className="absolute inset-0 touch-pan-y"
+                      >
+                        <TemplateFrame
+                          image={template.image}
+                          width={template.width}
+                          height={template.height}
+                          slots={template.slots}
+                          framed={false}
+                          frameAspect={4 / 5}
+                          frameClassName="h-full w-full border-2 border-ink"
+                        />
+                      </motion.div>
+                    )
+                  })}
+                </div>
+
+                {templateCount > 1 && (
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => step(-1)}
+                      aria-label="Previous template"
+                      className="mono-data inline-flex min-h-11 min-w-11 items-center justify-center border-2 border-ink bg-surface px-3 text-xs text-ink hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
                     >
-                      <Icon name="camera" className="size-5" />
-                      Start photobooth
-                    </Link>
+                      Prev
+                    </button>
+                    <div
+                      role="group"
+                      aria-label="Template index"
+                      className="flex flex-wrap items-center justify-center gap-1"
+                    >
+                      {activeTemplates.map((template, index) => (
+                        <button
+                          key={template.id}
+                          type="button"
+                          onClick={() => goTo(index)}
+                          aria-label={`Show template ${index + 1}: ${template.name}`}
+                          aria-pressed={index === safeIndex}
+                          className={`mono-data inline-flex min-h-11 min-w-11 items-center justify-center border-2 px-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] ${
+                            index === safeIndex
+                              ? 'border-ink bg-ink text-ink-inverse'
+                              : 'border-border bg-surface text-ink hover:border-ink'
+                          }`}
+                        >
+                          {String(index + 1).padStart(2, '0')}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => step(1)}
+                      aria-label="Next template"
+                      className="mono-data inline-flex min-h-11 min-w-11 items-center justify-center border-2 border-ink bg-surface px-3 text-xs text-ink hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
+                    >
+                      Next
+                    </button>
                   </div>
-                </StaggerLi>
-              )
-            })}
-            </ul>
-          </Stagger>
+                )}
+              </div>
+
+              <div className="flex min-w-0 flex-col border-2 border-ink bg-surface p-5 sm:p-6 lg:col-span-7">
+                <div className="flex items-baseline justify-between gap-3 border-b border-border-subtle pb-3">
+                  <p className="mono-label text-ink-muted">Template</p>
+                  <p className="mono-data text-sm text-ink-muted">
+                    {String(safeIndex + 1).padStart(2, '0')} /{' '}
+                    {String(templateCount).padStart(2, '0')}
+                  </p>
+                </div>
+                <h3 className="mt-4 break-words text-2xl font-semibold leading-tight sm:text-3xl">
+                  {activeTemplate.name}
+                </h3>
+                <dl className="mt-5 grid grid-cols-2 border-y border-border-subtle text-xs">
+                  <div className="py-3 pr-3">
+                    <dt className="text-ink-muted">Slots</dt>
+                    <dd className="mono-data mt-1 text-lg text-ink">
+                      {slotCount.toString().padStart(2, '0')}
+                    </dd>
+                  </div>
+                  <div className="border-l border-border-subtle py-3 pl-3">
+                    <dt className="text-ink-muted">Shots</dt>
+                    <dd className="mono-data mt-1 text-lg text-ink">
+                      {shotCount.toString().padStart(2, '0')}
+                    </dd>
+                  </div>
+                </dl>
+                <p className="mt-4 text-sm leading-6 text-ink-muted">
+                  Each session takes {shotCount} {shotCount === 1 ? 'shot' : 'shots'}{' '}
+                  to fill {slotCount} {slotCount === 1 ? 'slot' : 'slots'}.
+                </p>
+                <Link
+                  to={`/photobooth/${activeTemplate.id}`}
+                  className="btn btn-primary mt-6 w-full sm:self-start"
+                >
+                  <Icon name="camera" className="size-5" />
+                  Start photobooth
+                </Link>
+              </div>
+            </div>
+          )}
         </section>
       )}
     </div>

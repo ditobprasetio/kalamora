@@ -4,7 +4,7 @@ import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Icon } from '../../components/Icon'
 import { Reveal, Stagger, StaggerLi } from '../../components/Motion'
 import { SplitReveal } from '../../components/SplitReveal'
-import { TemplateArt } from '../../components/TemplateArt'
+import { TemplateFrame } from '../../components/TemplateArt'
 import { GridLines } from '../../components/Technical'
 import type { Template } from '../../data/types'
 import { shotsForSlots } from '../../lib/slots'
@@ -161,13 +161,14 @@ export function AdminTemplatesPage() {
                   </div>
                   <div className="bg-surface p-2">
                     <div className="border-2 border-ink bg-surface-raised p-1.5">
-                      <TemplateArt
+                      <TemplateFrame
                         image={template.image}
                         width={template.width}
                         height={template.height}
                         slots={template.slots}
                         framed={false}
-                        className="border border-border-subtle"
+                        frameAspect={4 / 5}
+                        frameClassName="border border-border-subtle"
                       />
                     </div>
                   </div>

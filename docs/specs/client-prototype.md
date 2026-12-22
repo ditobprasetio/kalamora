@@ -416,6 +416,30 @@ Keputusan user terbaru yang menggantikan bagian sebelumnya bila bertentangan:
   yang mengikuti kursor di background dihapus; background kembali sederhana
   (tanpa elemen yang bereaksi terhadap kursor).
 
+## Adjust Foto & Gallery Layout
+
+- **Adjust photo di Photobooth**: di tahap Place, user dapat men-tap slot
+  yang sudah berisi foto untuk membuka kontrol adjust: drag/pan foto di dalam
+  slot, zoom (slider + pinch di touch), tombol Reset dan Done. Tanpa rotasi.
+  Transform disimpan per slot `{ offsetX, offsetY, scale }` (default cover
+  tengah), dijepit agar foto selalu menutup penuh slot tanpa celah, dipakai
+  konsisten di preview, hasil komposisi/eject, snapshot galeri, dan unduhan.
+- **Template page — Gallery: Cards**: daftar template user memakai kartu
+  stack/deck ala Motion Gallery: Cards (kartu aktif di depan, kartu lain
+  bertumpuk di belakang, index bernomor yang bisa diklik, drag/swipe untuk
+  pindah, panel info template aktif + CTA). Semua rasio template (portrait,
+  landscape, square) ditampilkan dalam frame dengan rasio tetap dan gambar
+  `object-contain` di atas latar netral sehingga tidak mengubah tinggi kartu
+  atau merusak layout. Admin template list juga memakai frame preview fixed
+  aspect `object-contain` agar kartu sejajar.
+- **Gallery user — Modal: Shared layout**: grid kartu galeri dengan frame
+  fixed aspect + `object-contain`; klik foto membuka modal overlay dengan
+  animasi shared layout (`layoutId` via `motion/react`) dari kartu ke foto
+  besar `object-contain`. Di modal ada tombol overlay untuk Delete (konfirmasi
+  permanen via ConfirmDialog) dan Download, tombol close, klik backdrop/Escape
+  menutup; kembali ke kartu dengan animasi shared layout. Reduced-motion
+  tanpa animasi layout.
+
 ## Non-Goals
 
 - Integrasi API, autentikasi nyata, upload file, ImageKit, dan kamera asli

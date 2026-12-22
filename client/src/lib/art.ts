@@ -1,5 +1,6 @@
-import type { DummyShot, GalleryPhoto, Slot } from '../data/types'
+import type { DummyShot, GalleryPhoto, Slot, SlotTransform } from '../data/types'
 import { safeFileSlug } from './format'
+import { clampTransform, DEFAULT_TRANSFORM } from './transform'
 
 interface BrandTokens {
   surface: string
@@ -75,6 +76,8 @@ function photoMarkup(shot: DummyShot, tokens: BrandTokens): string {
 function slotMarkup(
   slot: Slot,
   shot: DummyShot | null,
+  transform: SlotTransform,
+  index: number,
   tokens: BrandTokens,
   canvasWidth: number,
   canvasHeight: number,
@@ -83,8 +86,21 @@ function slotMarkup(
   const y = (slot.y * canvasHeight) / 100
   const w = (slot.w * canvasWidth) / 100
   const h = (slot.h * canvasHeight) / 100
+  const clipId = `kalamora-slot-${index}`
+  const clamped = clampTransform(transform, slot, canvasWidth, canvasHeight)
+  const cx = x + w / 2
+  const cy = y + h / 2
+  const tx = cx + clamped.offsetX * w
+  const ty = cy + clamped.offsetY * h
   const inner = shot
-    ? `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 120 150" preserveAspectRatio="xMidYMid slice">${photoMarkup(shot, tokens)}</svg>`
+    ? [
+        `<defs><clipPath id="${clipId}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath></defs>`,
+        `<g clip-path="url(#${clipId})">`,
+        `<g transform="translate(${tx} ${ty}) scale(${clamped.scale}) translate(${-cx} ${-cy})">`,
+        `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 120 150" preserveAspectRatio="xMidYMid slice">${photoMarkup(shot, tokens)}</svg>`,
+        `</g>`,
+        `</g>`,
+      ].join('')
     : ''
   return [
     inner,
@@ -98,7 +114,15 @@ export function buildPhotoSvg(photo: GalleryPhoto): string {
   const height = photo.height || 1200
   const slots = photo.shots
     .map((shot, index) =>
-      slotMarkup(photo.slots[index], shot, tokens, width, height),
+      slotMarkup(
+        photo.slots[index],
+        shot,
+        photo.transforms?.[index] ?? DEFAULT_TRANSFORM,
+        index,
+        tokens,
+        width,
+        height,
+      ),
     )
     .join('')
   const title = escapeText(`${photo.templateName}, Kalamora`)

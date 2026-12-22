@@ -201,7 +201,14 @@ token terbaru `docs/brand/kalamora-brand.md`, dan bahasa visual **Instrumen Wakt
      singkat, tanpa retake.
   6. Fase pemilihan: grid shot bernomor; pilih tepat sejumlah slot.
   7. Fase penempatan: preview template dengan kotak slot; tap foto lalu tap
-     slot; semua slot wajib terisi.
+     slot untuk mengisi/mengganti slot; semua slot wajib terisi. Tap slot
+     terisi membuka panel `Adjust photo` (slot aktif ditandai border aksen dan
+     label `Adjusting`): drag foto di dalam slot (pointer mouse/touch,
+     `touch-action: none`), slider zoom 1×–3× dengan tombol −/+, `Reset`
+     (kembali 0,0,1), `Done`, dan `Remove from slot`. Offset dijepit
+     berdasarkan rasio cover slot × scale agar foto selalu menutup penuh tanpa
+     celah; pada scale 1 offset = 0. Tanpa rotasi. Panel berada di alur panel
+     kanan (tidak menutupi tombol `View result`).
   8. Fase eject Polaroid: setelah `Continue`, panggung menampilkan kamera
      `camera-front` (WebP srcset + fallback PNG) dan strip foto bergerak keluar
      dari slot film bawah kamera (±82% tinggi gambar)
@@ -209,6 +216,9 @@ token terbaru `docs/brand/kalamora-brand.md`, dan bahasa visual **Instrumen Wakt
      preview. Dengan `prefers-reduced-motion`, `onContinue` langsung membuka
      preview tanpa animasi/timer.
   9. Preview akhir + aksi simpan ke galeri lalu lanjut ke `/gallery`.
+     Preview, eject, snapshot galeri, dan unduhan SVG memakai transform slot
+     yang sama (`transforms` sejajar `slots`: offsetX/offsetY fraksi slot +
+     scale, clip slot + cover + translate/scale).
 - **Aksi utama**: Mulai sesi, pilih frame, tempatkan ke slot, simpan.
 - **State**:
   - Error: template tidak ditemukan / nonaktif untuk user → pesan

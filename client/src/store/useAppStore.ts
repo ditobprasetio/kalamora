@@ -3,6 +3,7 @@ import { DEMO_PASSWORD, SEED_USERS } from '../data/seed'
 import type {
   GalleryPhoto,
   SessionUser,
+  SlotTransform,
   Template,
   TemplateDraft,
   UserRecord,
@@ -75,6 +76,7 @@ interface AuthResult {
 interface NewPhotoInput {
   template: Template
   shots: Array<{ id: string; seed: number; index: number } | null>
+  transforms: SlotTransform[]
 }
 
 interface AppState {
@@ -213,7 +215,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     }))
   },
 
-  addPhoto: ({ template, shots }) => {
+  addPhoto: ({ template, shots, transforms }) => {
     const user = get().user
     if (!user) return null
     const createdAt = new Date()
@@ -238,6 +240,16 @@ export const useAppStore = create<AppState>((set, get) => ({
             }
           : null,
       ),
+      transforms: template.slots.map((_, index) => {
+        const transform = transforms[index]
+        return transform
+          ? {
+              offsetX: transform.offsetX,
+              offsetY: transform.offsetY,
+              scale: transform.scale,
+            }
+          : { offsetX: 0, offsetY: 0, scale: 1 }
+      }),
       createdAt: createdAt.toISOString(),
       expiresAt: expires.toISOString(),
     }
