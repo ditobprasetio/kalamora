@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Kalamora slot frame">
+  <title>Kalamora slot frame</title>
+  <path d="M24 48V24H48M112 24H136V48M136 112V136H112M48 136H24V112" fill="none" stroke="#1B3350" stroke-width="2"/>
+  <rect x="40" y="40" width="80" height="80" fill="none" stroke="#1B3350" stroke-width="1.5"/>
+  <rect x="79" y="8" width="2" height="16" fill="#F03A2A"/>
+</svg>

@@ -29,9 +29,8 @@ module.exports = (sequelize, DataTypes) => {
             },
             template_id: {
                 type: DataTypes.INTEGER,
-                allowNull: false,
+                allowNull: true,
                 validate: {
-                    notNull: { msg: "template_id wajib diisi" },
                     isInt: { msg: "template_id harus integer" },
                     min: { args: [1], msg: "template_id minimal 1" },
                 },

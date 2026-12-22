@@ -87,3 +87,59 @@ test("admin melihat semua user tanpa password_hash dan semua foto aktif dengan o
         false,
     );
 });
+
+test("admin memfilter foto berdasarkan userId valid dan menolak userId invalid", async () => {
+    const admin = await createUser({
+        username: "adminfilter",
+        email: "adminfilter@example.com",
+        role: "admin",
+    });
+    const userA = await createUser({
+        username: "filterusera",
+        email: "filterusera@example.com",
+    });
+    const userB = await createUser({
+        username: "filteruserb",
+        email: "filteruserb@example.com",
+    });
+    const template = await createTemplateDirect();
+    const photoA = await createPhotoDirect(userA, template);
+    const photoB = await createPhotoDirect(userB, template);
+    const adminToken = await loginAs(admin.username);
+
+    const filtered = await request(app)
+        .get(`/api/admin/photos?userId=${userA.id}`)
+        .set("Authorization", `Bearer ${adminToken}`);
+    expect(filtered.status).toBe(200);
+    expect(filtered.body.meta.total).toBe(1);
+    expect(filtered.body.data).toHaveLength(1);
+    expect(filtered.body.data[0].id).toBe(photoA.id);
+    expect(filtered.body.data[0].owner).toEqual({
+        id: userA.id,
+        username: userA.username,
+        email: userA.email,
+    });
+
+    const all = await request(app)
+        .get("/api/admin/photos")
+        .set("Authorization", `Bearer ${adminToken}`);
+    expect(all.status).toBe(200);
+    expect(all.body.meta.total).toBe(2);
+    expect(
+        all.body.data.map((item) => item.id).sort((a, b) => a - b),
+    ).toEqual([photoA.id, photoB.id].sort((a, b) => a - b));
+
+    const emptyFilter = await request(app)
+        .get("/api/admin/photos?userId=")
+        .set("Authorization", `Bearer ${adminToken}`);
+    expect(emptyFilter.status).toBe(200);
+    expect(emptyFilter.body.meta.total).toBe(2);
+
+    for (const raw of ["abc", "0", "-1"]) {
+        const invalid = await request(app)
+            .get(`/api/admin/photos?userId=${raw}`)
+            .set("Authorization", `Bearer ${adminToken}`);
+        expect(invalid.status).toBe(400);
+        expect(invalid.body.error.code).toBe("VALIDATION_ERROR");
+    }
+});

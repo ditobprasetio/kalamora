@@ -234,7 +234,7 @@ test("admin CRUD template, ganti background, dan publik hanya template aktif", a
     expect(replaceMissing.status).toBe(404);
 });
 
-test("validasi create template, rename menjaga snapshot foto, dan DELETE tidak tersedia", async () => {
+test("validasi create template, rename menjaga snapshot foto, dan hard delete template", async () => {
     const admin = await createUser({
         username: "adminvalid",
         email: "adminvalid@example.com",
@@ -312,9 +312,44 @@ test("validasi create template, rename menjaga snapshot foto, dan DELETE tidak t
     expect(photoRow.template_name).toBe("Old Frame");
     expect(photoRow.template_slug).toBe("old-frame");
 
+    const userToken = await loginAs(user.username);
+    const forbidden = await request(app)
+        .delete(`/api/admin/templates/${template.id}`)
+        .set("Authorization", `Bearer ${userToken}`);
+    expect(forbidden.status).toBe(403);
+    expect(await db.Template.findByPk(template.id)).toBeTruthy();
+
     const remove = await request(app)
         .delete(`/api/admin/templates/${template.id}`)
         .set("Authorization", `Bearer ${adminToken}`);
-    expect(remove.status).toBe(404);
-    expect(await db.Template.findByPk(template.id)).toBeTruthy();
+    expect(remove.status).toBe(204);
+    expect(remove.body).toEqual({});
+    expect(await db.Template.findByPk(template.id)).toBeNull();
+
+    const job = await db.ImageDeletionJob.findOne({
+        where: { file_id: template.image_file_id },
+    });
+    expect(job).toBeTruthy();
+    expect(await db.ImageDeletionJob.count()).toBe(1);
+
+    const photoAfterDelete = await db.Photo.findByPk(photo.id);
+    expect(photoAfterDelete).toBeTruthy();
+    expect(photoAfterDelete.template_id).toBeNull();
+    expect(photoAfterDelete.template_name).toBe("Old Frame");
+    expect(photoAfterDelete.template_slug).toBe("old-frame");
+    expect(photoAfterDelete.image_file_id).toBe(photo.image_file_id);
+    expect(job.file_id).not.toBe(photo.image_file_id);
+
+    const removeMissing = await request(app)
+        .delete(`/api/admin/templates/${template.id}`)
+        .set("Authorization", `Bearer ${adminToken}`);
+    expect(removeMissing.status).toBe(404);
+    expect(removeMissing.body.error.code).toBe("TEMPLATE_NOT_FOUND");
+
+    const recreated = await createTemplateRequest(adminToken, {
+        name: "New Frame",
+        slots: [{ x: 0, y: 0, w: 50, h: 50 }],
+    });
+    expect(recreated.status).toBe(201);
+    expect(recreated.body.data.template.slug).toBe("new-frame");
 });

@@ -1,7 +1,7 @@
 {
     "info": {
         "name": "Kalamora Server MVP",
-        "description": "Koleksi endpoint server Kalamora sesuai implementasi di server/routes dan docs/specs/server-core.md.\n\nUrutan pemakaian:\n1. Pastikan server lokal berjalan di {{baseUrl}} (default http://localhost:3000).\n2. Isi variable adminUsername dan adminPassword sesuai env seeder (ADMIN_USERNAME/ADMIN_PASSWORD), lalu jalankan Login Admin agar adminToken terisi.\n3. Jalankan Register User atau Login User untuk mengisi userToken, lalu cek Me (User).\n4. Jalankan List Active Templates untuk melihat template aktif. Untuk membuat template baru, jalankan Login Admin, lalu Create Template (pilih file gambar dan sesuaikan name/slots); templateId tersimpan otomatis.\n5. Untuk mengunggah foto, jalankan Create Photo (pilih file JPEG final sesuai dimensi template); photoId tersimpan otomatis. Lanjutkan dengan List My Photos dan Delete Photo.\n6. Request admin lain (Update Template, Replace Template Image, List Users, List Photos) memakai adminToken.",
+        "description": "Koleksi endpoint server Kalamora sesuai implementasi di server/routes dan docs/specs/server-core.md.\n\nUrutan pemakaian:\n1. Pastikan server lokal berjalan di {{baseUrl}} (default http://localhost:3000).\n2. Isi variable adminUsername dan adminPassword sesuai env seeder (ADMIN_USERNAME/ADMIN_PASSWORD), lalu jalankan Login Admin agar adminToken terisi.\n3. Jalankan Register User atau Login User untuk mengisi userToken, lalu cek Me (User).\n4. Jalankan List Active Templates untuk melihat template aktif. Untuk membuat template baru, jalankan Login Admin, lalu Create Template (pilih file gambar dan sesuaikan name/slots); templateId tersimpan otomatis.\n5. Untuk mengunggah foto, jalankan Create Photo (pilih file JPEG final sesuai dimensi template); photoId tersimpan otomatis. Lanjutkan dengan List My Photos dan Delete Photo.\n6. Request admin lain (Update Template, Replace Template Image, Delete Template, List Users, List Photos) memakai adminToken.",
         "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
     },
     "item": [
@@ -697,6 +697,43 @@
                     "response": []
                 },
                 {
+                    "name": "Delete Template",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('status code 204', function () {",
+                                    "  pm.expect(pm.response.code).to.eql(204);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/admin/templates/{{templateId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["api", "admin", "templates", "{{templateId}}"]
+                        },
+                        "description": "Hapus template secara permanen. Foto lama tetap ada dengan template_id null dan snapshot template utuh; gambar template dijadwalkan hapus dari ImageKit. Nama dan slug boleh dipakai lagi.",
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": [
+                                {
+                                    "key": "token",
+                                    "value": "{{adminToken}}",
+                                    "type": "string"
+                                }
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
                     "name": "List Users",
                     "event": [
                         {
@@ -764,7 +801,7 @@
                         "method": "GET",
                         "header": [],
                         "url": {
-                            "raw": "{{baseUrl}}/api/admin/photos?page=1&limit=20",
+                            "raw": "{{baseUrl}}/api/admin/photos?page=1&limit=20&userId=",
                             "host": ["{{baseUrl}}"],
                             "path": ["api", "admin", "photos"],
                             "query": [
@@ -777,10 +814,16 @@
                                     "key": "limit",
                                     "value": "20",
                                     "description": "Jumlah per halaman (default 20, maksimal 100)"
+                                },
+                                {
+                                    "key": "userId",
+                                    "value": "",
+                                    "disabled": true,
+                                    "description": "Filter opsional berdasarkan ID user (integer positif)"
                                 }
                             ]
                         },
-                        "description": "Daftar semua foto aktif dari semua user beserta owner dan snapshot template.",
+                        "description": "Daftar semua foto aktif beserta owner dan snapshot template. Filter opsional userId membatasi ke foto milik user tertentu.",
                         "auth": {
                             "type": "bearer",
                             "bearer": [
