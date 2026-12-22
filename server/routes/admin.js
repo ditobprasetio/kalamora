@@ -29,6 +29,7 @@ function createAdminRouter({
         controller.createTemplate,
     );
     router.patch("/templates/:id", controller.updateTemplate);
+    router.delete("/templates/:id", controller.deleteTemplate);
     router.put(
         "/templates/:id/image",
         uploadRateLimiter,

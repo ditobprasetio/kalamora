@@ -463,9 +463,13 @@ test("constraint database menolak data invalid dan FK RESTRICT", async () => {
     await expect(
         db.User.destroy({ where: { id: user.id } }),
     ).rejects.toBeDefined();
-    await expect(
-        db.Template.destroy({ where: { id: template.id } }),
-    ).rejects.toBeDefined();
+    await db.Template.destroy({ where: { id: template.id } });
+    expect(await db.Template.findByPk(template.id)).toBeNull();
+    const photoAfterTemplateDelete = await db.Photo.findByPk(photo.id);
+    expect(photoAfterTemplateDelete).toBeTruthy();
+    expect(photoAfterTemplateDelete.template_id).toBeNull();
+    expect(photoAfterTemplateDelete.template_name).toBe(template.name);
+    expect(photoAfterTemplateDelete.template_slug).toBe(template.slug);
 
     const jobAttrs = {
         file_id: `job_${randomUUID()}`,

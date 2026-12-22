@@ -9,6 +9,7 @@ const {
     patchTemplateSchema,
     generateSlugOrThrow,
 } = require("../validators/template");
+const { adminPhotosQuerySchema } = require("../validators/photo");
 const {
     serializeTemplate,
     serializePhoto,
@@ -316,6 +317,36 @@ function createAdminController({
             });
         },
 
+        async deleteTemplate(req, res) {
+            const params = idParamSchema.parse(req.params);
+            await db.sequelize.transaction(async (transaction) => {
+                const template = await db.Template.findByPk(params.id, {
+                    transaction,
+                    lock: transaction.LOCK.UPDATE,
+                });
+                if (!template) {
+                    throw new AppError(
+                        404,
+                        "TEMPLATE_NOT_FOUND",
+                        "Template tidak ditemukan",
+                    );
+                }
+                await enqueueDeletionJob(db, template.image_file_id, {
+                    transaction,
+                });
+                await template.destroy({ transaction });
+            });
+
+            if (worker && typeof worker.kickJobs === "function") {
+                worker.kickJobs().catch((err) => {
+                    logger.error(
+                        `kick job hapus gagal: ${err && err.name ? err.name : "Error"}`,
+                    );
+                });
+            }
+            res.status(204).end();
+        },
+
         async listUsers(req, res) {
             const { page, limit } = parsePagination(req.query);
             const { rows, count } = await db.User.findAndCountAll({
@@ -333,11 +364,15 @@ function createAdminController({
         },
 
         async listPhotos(req, res) {
-            const { page, limit } = parsePagination(req.query);
+            const { page, limit, userId } = adminPhotosQuerySchema.parse(
+                req.query || {},
+            );
+            const where = {
+                expires_at: { [Op.gt]: db.sequelize.fn("NOW") },
+            };
+            if (userId !== undefined) where.user_id = userId;
             const { rows, count } = await db.Photo.findAndCountAll({
-                where: {
-                    expires_at: { [Op.gt]: db.sequelize.fn("NOW") },
-                },
+                where,
                 include: [
                     {
                         model: db.User,

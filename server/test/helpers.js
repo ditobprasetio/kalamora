@@ -117,6 +117,34 @@ async function ensureSchema() {
         const migration = require("../migrations/20261219000001-create-core-tables");
         await migration.up(db.sequelize.getQueryInterface(), db.Sequelize);
     }
+
+    const [column] = await db.sequelize.query(
+        `SELECT is_nullable
+         FROM information_schema.columns
+         WHERE table_schema = 'public'
+           AND table_name = 'photos'
+           AND column_name = 'template_id'`,
+        { type: QueryTypes.SELECT },
+    );
+    const [fk] = await db.sequelize.query(
+        `SELECT c.confdeltype
+         FROM pg_constraint c
+         JOIN pg_class t ON t.oid = c.conrelid
+         WHERE t.relname = 'photos'
+           AND c.conname = 'photos_template_id_fkey'`,
+        { type: QueryTypes.SELECT },
+    );
+    if (
+        (column && column.is_nullable !== "YES")
+        || !fk
+        || fk.confdeltype !== "n"
+    ) {
+        const nullableMigration = require("../migrations/20261222000001-alter-photos-template-id-set-null");
+        await nullableMigration.up(
+            db.sequelize.getQueryInterface(),
+            db.Sequelize,
+        );
+    }
 }
 
 async function resetDb() {

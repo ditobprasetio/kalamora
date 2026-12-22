@@ -57,11 +57,16 @@ tidak pernah menerima foto mentah hasil jepretan.
 - Template terdiri dari satu gambar background di ImageKit dan 1 sampai 6 slot
   foto persegi panjang. Koordinat slot disimpan dalam persen terhadap ukuran
   background: `{ "x", "y", "w", "h" }`.
-- Template tidak pernah dihapus. Penonaktifan memakai `is_active = false`.
-  Tidak ada endpoint `DELETE` untuk template, dan foreign key dari `photos`
-  memakai `ON DELETE RESTRICT`.
+- Template boleh dihapus permanen oleh admin lewat `DELETE
+  /api/admin/templates/:id`. Penonaktifan tetap memakai `is_active = false`.
+  Saat template dihapus, `photos.template_id` menjadi `NULL` lewat foreign key
+  `ON DELETE SET NULL`; foto user dan file gambar final di ImageKit tidak ikut
+  terhapus. Snapshot `template_name`, `template_slug`, `width`, dan `height` di
+  `photos` tetap disimpan sebagai riwayat. Background template masuk antrean
+  hapus ImageKit, dan nama/slug template boleh dipakai lagi untuk pengganti.
 - Foto di galeri menyimpan snapshot `template_name`, `template_slug`, `width`,
-  dan `height` saat foto dibuat. Mengubah template tidak mengubah riwayat.
+  dan `height` saat foto dibuat. Mengubah atau menghapus template tidak
+  mengubah riwayat foto.
 - User memilih sendiri foto mana masuk slot mana di client. Tidak ada
   pan/zoom yang perlu dikirim ke server.
 - Hasil akhir selalu JPEG. Batas ukuran gambar final 5 MB.
@@ -100,11 +105,18 @@ tidak pernah menerima foto mentah hasil jepretan.
    `width` dan `height` dari respons ImageKit.
 2. `PATCH /api/admin/templates/:id` menerima JSON `{ name?, slots?, is_active? }`.
    `slots` selalu diganti seluruhnya. Perubahan nama akan membuat ulang `slug`.
-   Template yang sudah ada hanya bisa diubah, tidak bisa dihapus.
 3. `PUT /api/admin/templates/:id/image` mengganti gambar background. Upload
    gambar baru dulu, update row, lalu `image_file_id` lama dimasukkan ke
    antrean hapus. Foto galeri lama tidak terpengaruh.
-4. Semua aksi admin dicatat lewat log aplikasi biasa (actor id, aksi, resource
+4. `DELETE /api/admin/templates/:id` menghapus template secara permanen.
+   Dalam satu transaksi: masukkan `image_file_id` background template ke
+   `image_deletion_jobs`, lalu hapus row template. FK `photos.template_id`
+   otomatis mengisi `NULL` pada foto lama; foto dan snapshot template tidak
+   ikut terhapus. Respons `204`; template yang tidak ada dibalas `404`.
+   Setelah row terhapus, nama dan slug bisa dipakai lagi untuk template
+   pengganti. Sesi photobooth yang masih memakai template terhapus akan
+   ditolak saat upload (`404`/`422`) dan harus menampilkan pesan jelas di UI.
+5. Semua aksi admin dicatat lewat log aplikasi biasa (actor id, aksi, resource
    id). Tidak ada tabel audit khusus pada MVP.
 
 ### User membuat foto
@@ -239,7 +251,7 @@ Validasi aplikasi:
 | --- | --- | --- |
 | `id` | integer | primary key |
 | `user_id` | integer | not null, FK `users(id)` `ON DELETE RESTRICT` |
-| `template_id` | integer | not null, FK `templates(id)` `ON DELETE RESTRICT` |
+| `template_id` | integer | null, FK `templates(id)` `ON DELETE SET NULL` |
 | `template_name` | varchar(60) | not null |
 | `template_slug` | varchar(80) | not null |
 | `file_name` | varchar(255) | not null, unik |
@@ -317,7 +329,9 @@ pada model hanya deklarasi index; keunikan tetap dijaga constraint database.
 
 **`photos`**
 
-- `user_id`, `template_id`: `isInt`, `min: 1`.
+- `user_id`, `template_id`: `isInt`, `min: 1` bila tidak null. `user_id`
+  wajib; `template_id` wajib saat foto dibuat tetapi boleh `null` di data lama
+  setelah template dihapus.
 - `template_name`: `notEmpty`, `len: [3, 60]`.
 - `template_slug`: `notEmpty`, `len: [1, 80]`, `is` regex slug yang sama
   dengan `templates.slug`.
@@ -364,7 +378,10 @@ Aturan pemakaian validator:
   migration, bukan hanya di model. Model Sequelize wajib punya `validate`
   yang selaras dengan aturan di atas, selengkap matriks validator per kolom.
 - Kolom `created_at` dan `updated_at` memakai timestamptz. Foreign key
-  `ON DELETE RESTRICT` untuk `photos.user_id` dan `photos.template_id`.
+  `ON DELETE RESTRICT` untuk `photos.user_id` dan `ON DELETE SET NULL` untuk
+  `photos.template_id`. Perubahan FK dan nullable `photos.template_id`
+  dilakukan lewat migration baru yang punya `up`/`down`, bukan mengedit
+  migration yang sudah dijalankan.
 - Tidak ada langkah destruktif terhadap data yang sudah ada tanpa persetujuan
   terpisah. Migration awal boleh membuat tabel baru karena database belum
   berisi data.
@@ -442,8 +459,9 @@ maupun bisa dihapus (dianggap tidak ada, `404`).
 | `POST /api/admin/templates` | Bearer admin | multipart `image`, `name`, `slots` (JSON string) | `201` `{ template }` |
 | `PATCH /api/admin/templates/:id` | Bearer admin | JSON `{ name?, slots?, isActive? }` strict, minimal satu field | `200` `{ template }` |
 | `PUT /api/admin/templates/:id/image` | Bearer admin | multipart `image` | `200` `{ template }` |
+| `DELETE /api/admin/templates/:id` | Bearer admin | param id | `204` tanpa body; queue hapus background, foto user tetap, `template_id` jadi `null` |
 | `GET /api/admin/users` | Bearer admin | query paginasi | daftar `{ id, username, email, role, createdAt }` |
-| `GET /api/admin/photos` | Bearer admin | query paginasi | foto semua user yang belum kedaluwarsa, plus `owner: { id, username, email }` |
+| `GET /api/admin/photos` | Bearer admin | query paginasi, opsional `userId` integer positif | foto semua user yang belum kedaluwarsa, plus `owner: { id, username, email }`; bila `userId` diberikan hanya foto milik user tersebut |
 
 Tidak ada endpoint `DELETE` untuk template maupun user. Route admin wajib
 memeriksa role dari token yang sudah diverifikasi, bukan dari input.
@@ -514,7 +532,7 @@ memeriksa role dari token yang sudah diverifikasi, bukan dari input.
 - Bentuk slot selain persegi panjang, rotasi, atau pan/zoom yang dikirim ke
   server.
 - Rename file lama ketika username atau template berubah.
-- Hapus template atau user.
+- Hapus user.
 - Cron eksternal, job queue terpisah, dan tabel audit khusus.
 
 ## Acceptance Criteria
@@ -529,8 +547,9 @@ memeriksa role dari token yang sudah diverifikasi, bukan dari input.
   `photos.image_file_id`, `templates.image_file_id`,
   `image_deletion_jobs.file_id`; check role, regex username/slug, `width > 0`,
   `height > 0`, panjang `slots` 1–6, `expires_at > created_at`,
-  `attempts >= 0`; FK `photos` ke `users` dan `templates` dengan
-  `ON DELETE RESTRICT`.
+  `attempts >= 0`; FK `photos` ke `users` dengan `ON DELETE RESTRICT` dan FK
+  `photos.template_id` dengan `ON DELETE SET NULL`, kolom `template_id`
+  nullable.
 - Model Sequelize menolak data invalid yang sama sebelum mencapai database.
 - Test model langsung (tanpa lewat HTTP) membuktikan setiap validator di
   matriks berjalan: username uppercase atau di luar regex, email tidak valid,
@@ -578,8 +597,14 @@ memeriksa role dari token yang sudah diverifikasi, bukan dari input.
   dan tidak mengubah snapshot foto lama.
 - `PUT` background mengganti file, dan `image_file_id` lama masuk antrean
   hapus.
-- Tidak ada route `DELETE` template; percobaan hapus baris template yang
-  direferensikan foto ditolak database.
+- `DELETE /api/admin/templates/:id` menghapus row template dan memasukkan
+  `image_file_id` background ke `image_deletion_jobs`; respons `204`.
+  Foto user lama tetap ada dengan `template_id = NULL` dan snapshot
+  `template_name`/`template_slug`/`width`/`height` utuh; file foto di ImageKit
+  tidak terhapus. Template yang tidak ada dibalas `404`, non-admin `403`.
+  Nama/slug template yang sudah dihapus bisa dipakai lagi untuk template baru.
+- Admin bisa memfilter `GET /api/admin/photos` dengan `userId` valid dan
+  hanya menerima foto milik user tersebut; `userId` invalid ditolak `400`.
 
 ### Foto user
 
@@ -606,8 +631,9 @@ memeriksa role dari token yang sudah diverifikasi, bukan dari input.
   hapus ImageKit. Respons `404` dari ImageKit dianggap sukses.
 - Kegagalan ImageKit menaikkan `attempts`, mengisi `last_error`, dan menggeser
   `next_attempt_at`. Percobaan ulang job yang sama tidak menghapus ganda.
-- Retensi tidak pernah memasukkan gambar template ke antrean hapus; hanya
-  background template lama yang diganti admin.
+- Retensi tidak pernah memasukkan gambar template aktif ke antrean hapus;
+  yang masuk antrean hanya background template lama yang diganti admin atau
+  background template yang dihapus lewat endpoint delete.
 - Menjalankan sapuan bersamaan dari dua trigger tidak membuat job atau
   penghapusan dobel.
 
@@ -615,5 +641,6 @@ memeriksa role dari token yang sudah diverifikasi, bukan dari input.
 
 Tidak ada pertanyaan terbuka. Default yang dipilih manusia sudah dimasukkan ke
 spec: login username saja, JWT 7 hari, folder foto per user dengan UUID,
-admin boleh mengganti background template, tidak ada edit profil, dan hasil
-final selalu JPEG maksimal 5 MB.
+admin boleh mengganti background template, template boleh dihapus permanen
+lewat `DELETE` dengan foto user dan snapshot tetap utuh, tidak ada edit
+profil, dan hasil final selalu JPEG maksimal 5 MB.
