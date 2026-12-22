@@ -103,8 +103,9 @@ tanda seru ganda atau huruf kapital semua, kecuali label fase di mono.
 | Peran | Nama | Hex | Porsi | Fungsi |
 | --- | --- | --- | --- | --- |
 | Surface | Ricotta Cream | `#F0E8D8` | 60% | Latar utama. Tenang, hangat, tidak putih steril. |
-| Ink | Prussian Blue | `#1B3350` | 30% | Teks, struktur, tombol utama, bidang gelap. |
-| Accent | Lobster Red | `#F03A2A` | 10% | Aksen momen: ketukan, flash, fokus, garis, angka besar. |
+| Ink | Prussian Blue | `#1B3350` | 30% | Teks, struktur, bidang gelap. |
+| Accent | Lobster Red | `#F03A2A` | 10% | Aksen momen: ketukan, flash, fokus, garis, angka besar. Bukan latar tombol CTA bertulisan cream. |
+| Accent kuat | Red Strong | `#C9271A` | — | Turunan resmi Lobster Red untuk latar tombol CTA utama bertulisan cream. |
 
 ### Token semantik terang
 
@@ -115,6 +116,7 @@ tanda seru ganda atau huruf kapital semua, kecuali label fase di mono.
 | `--ink` | `#1B3350` | Teks utama (30%) |
 | `--ink-muted` | `#46576B` | Teks sekunder |
 | `--accent` | `#F03A2A` | Aksen grafis (10%) |
+| `--accent-strong` | `#C9271A` | Latar tombol CTA utama bertulisan cream (AA) |
 | `--border` | `#7B848D` | Batas UI |
 | `--border-subtle` | `#D2CFC5` | Hairline dekoratif |
 | `--focus` | `#F03A2A` | Ring fokus |
@@ -143,19 +145,38 @@ luar token ini.
 | --- | --- | --- |
 | Cream / Blue | 10,54:1 | Aman untuk teks dan UI. |
 | Blue / Red | 3,27:1 | Hanya grafis dan teks besar. |
-| Cream / Red | 3,23:1 | Hanya grafis dan teks besar. |
+| Cream / Red | 3,23:1 | Hanya grafis, ikon dekoratif, dan teks besar minimal 24 px (atau 18,66 px bold). |
+| Cream / Red Strong | 4,55:1 | Aman WCAG AA untuk tombol CTA utama dan teks kecil di atas merah. |
 | Cream / White | 1,22:1 | Jangan dipakai untuk kontras. |
+
+### Tombol CTA
+
+CTA utama mengikuti referensi FOTARO: tombol merah dengan teks cream.
+
+- Latar: `--accent-strong` `#C9271A`; teks: `--ink-inverse` `#F0E8D8`.
+  Kontras 4,55:1, lolos WCAG AA untuk teks normal.
+- Bentuk pill/rounded penuh, teks Instrument Sans semibold, tanpa shadow.
+- Jangan memakai Lobster Red `--accent` `#F03A2A` sebagai latar tombol
+  bertuliskan cream karena hanya 3,23:1.
+- CTA sekunder: cream dengan border dan teks `--ink`, atau biru `--ink`
+  dengan teks cream. Ring fokus memakai `--focus` dengan offset `--surface`
+  2 px; di atas latar merah gunakan ring `--ink` dengan offset cream agar
+  terlihat.
+- Lobster Red tetap dipakai untuk aksen non-teks dan teks besar: ring fokus,
+  garis, indikator, ikon dekoratif, angka besar, dan teks minimal 24 px (atau
+  18,66 px bold) di atas cream.
 
 ### Aturan pakai
 
-- Tombol utama memakai biru dengan teks cream. Tombol sekunder memakai cream
-  dengan garis atau teks biru.
-- Lobster Red tidak boleh dipakai untuk body text atau tombol kecil. Merah
-  hanya untuk aksen grafis, ring fokus, status, dan teks besar minimal 24 px
-  (atau 18,66 px bold).
+- Tombol utama memakai `--accent-strong` dengan teks cream sesuai aturan
+  Tombol CTA di atas. Tombol sekunder memakai cream dengan garis atau teks
+  biru.
+- Lobster Red tidak boleh dipakai untuk body text, tombol kecil, atau latar
+  tombol CTA bertulisan cream. Merah hanya untuk aksen grafis, ring fokus,
+  status, dan teks besar minimal 24 px (atau 18,66 px bold).
 - Merah dipakai pada momen tertentu saja: ketukan countdown, flash jepretan,
   ring fokus, garis aksen, dan angka besar. Jangan menjadikannya warna latar
-  atau warna teks utama.
+  umum atau warna teks utama.
 - Di atas biru, gunakan varian inverse. Jangan menaruh teks biru di atas biru
   atau merah sebagai latar teks.
 - Status error/sukses memakai token `danger`/`success` sesuai latar, bukan
@@ -225,6 +246,11 @@ Wordmark:
 
 Lockup horizontal:
 
+Lockup horizontal membaca **KALAMORA** sebagai satu kata: marka K Kalamora
+menggantikan huruf K pertama wordmark, lalu diikuti glyph ALAMORA tanpa K
+kedua. Marka diselaraskan dengan tinggi cap dan baseline ALAMORA; blok merah
+tetap berada di antara A dan M.
+
 - `kalamora-lockup-horizontal-color.svg`
 - `kalamora-lockup-horizontal-color-reverse.svg`
 - `kalamora-lockup-horizontal-mono-blue.svg`
@@ -267,6 +293,7 @@ Lockup stacked:
 - Jangan memakai ikon kamera generik atau ikon pause literal sebagai logo.
 - Jangan menggabungkan tagline ke dalam marka menjadi lockup baru.
 - Jangan mengubah K menjadi huruf lain atau menutup celah jeda.
+- Jangan menaruh marka K di depan wordmark KALAMORA lengkap hingga terbaca K ganda.
 - Jangan memakai wordmark KALA MORA di dalam teks berjalan.
 
 ## 6. Ikon & Elemen Grafis
@@ -305,6 +332,69 @@ File di `assets/brand/kalamora/graphics/`:
 Motif inti: **tick** (ketukan waktu), **frame** (batas slot), dan **slot**
 (ruang yang disiapkan). Gunakan seperlunya; pola tick adalah latar halus,
 bukan elemen dekoratif yang ramai.
+
+### Aset kamera — hero landing & photobooth
+
+Folder `assets/brand/kalamora/landing/`:
+
+Hero (sudut 3/4):
+
+- `camera-hero.png` — 1600 × 1600, PNG RGBA, latar transparan (termasuk
+  contact shadow lembut semi-transparan).
+- `camera-hero.webp` — 1600 × 1600, WebP alpha, versi teroptimasi.
+- `camera-hero-cream.webp` — 1600 × 1600, latar solid Ricotta Cream `#F0E8D8`
+  untuk fallback tanpa alpha.
+- `camera-hero-800.webp` dan `camera-hero-cream-800.webp` — 800 × 800 untuk
+  srcset/mobile.
+
+Tampak depan (animasi eject photobooth):
+
+- `camera-front.png` — 1600 × 1600, PNG RGBA, latar transparan. Tampak depan
+  lurus, slot film hitam lebar di bagian bawah terlihat jelas.
+- `camera-front.webp` — 1600 × 1600, WebP alpha.
+- `camera-front-cream.webp` — 1600 × 1600, latar solid Ricotta Cream
+  `#F0E8D8`.
+- `camera-front-800.webp` dan `camera-front-cream-800.webp` — 800 × 800 untuk
+  srcset/mobile.
+
+Bentuk: kamera instan kompak gaya Polaroid. Bodi dan panel depan Ricotta Cream `#F0E8D8`, base, trim,
+hood belakang, dan grip samping Prussian Blue `#1B3350`, lensa kaca gelap
+dengan ring chrome/netral dan cincin grip gelap, flash bundar ber-ring di kiri
+atas, viewfinder kotak glossy di kanan atas, sensor pill gelap, tombol power
+generik, tombol shutter Lobster Red `#F03A2A` di kiri bawah. Tab tiga blok
+warna brand (Prussian Blue, Lobster Red, Cream) ada di atas lensa sebagai
+adaptasi strip pelangi referensi. Tidak ada teks, angka, logo, atau merek
+pihak ketiga di aset: tidak ada “POLAROID”, “AUTOFOCUS”, “OneStep”, atau angka
+lensa.
+
+Pemakaian:
+
+- `camera-hero*` dipakai di hero landing, sudut 3/4 menghadap depan-kiri dengan
+  sisi Prussian Blue terlihat. Letakkan di atas `--surface` `#F0E8D8`; pakai
+  versi transparan untuk komposisi fleksibel, versi cream bila komponen tidak
+  mendukung alpha.
+- `camera-front*` dipakai untuk animasi foto keluar dari slot film di
+  photobooth. Slot hitam di base bawah adalah titik keluar foto; tampilan
+  lurus depan dan lebar sehingga foto bisa muncul dari tengah slot. Jangan
+  memutar, memotong, atau menutupi slot dengan elemen UI.
+- Rasio aset 1:1; sisakan margin alpha di sekeliling kamera. Untuk animasi,
+  posisikan tepi atas foto di garis slot (± 80–85% tinggi kanvas dari atas,
+  tengah slot ± 82,5%, pada `camera-front.png`), lalu geser ke bawah.
+- Jangan menambah drop-shadow, shadow UI, glow, border kartu, atau filter
+  warna. Contact shadow sudah menyatu di aset.
+- Jangan menempelkan teks, badge, atau logo di atas bodi kamera; biarkan copy
+  berada di luar aset.
+- Alt text bahasa Inggris:
+  - hero: `Kalamora instant camera with cream body, blue base, and red shutter button`
+  - front: `Front view of the Kalamora instant camera with a wide black film slot at the base`
+  - Jika gambar murni dekoratif dan maknanya sudah diwakili headline di
+    dekatnya, boleh `alt=""`.
+- Aset ini dibuat dari foto referensi kamera instan gaya Polaroid yang
+  di-recolor/retouch ke palet brand sebagai konsep visual landing dan
+  photobooth, bukan logo, ikon, atau foto produk resmi. Bentuk mengadaptasi
+  proporsi kamera instan umum tanpa menyalin
+  merek, logo, atau teks pihak ketiga; pengecekan merek/legal tetap perlu
+  sebelum pemakaian komersial.
 
 ## 7. Gerak & Sonic Cue
 
@@ -348,6 +438,8 @@ Corak instrumen kayu, pendek dan rendah. Tidak ada musik loop atau alarm.
 ### Do
 
 - Gunakan Ricotta Cream, Prussian Blue, dan Lobster Red sesuai peran dan token.
+- Tombol CTA utama memakai `--accent-strong` `#C9271A` dengan teks cream
+  `#F0E8D8`.
 - Pertahankan kontras; teks utama memakai biru di atas cream atau cream di
   atas biru.
 - Beri ruang kosong yang lapang dan hierarki yang tenang.
@@ -362,7 +454,8 @@ Corak instrumen kayu, pendek dan rendah. Tidak ada musik loop atau alarm.
   dekoratif.
 - Jangan memakai warna di luar token; jangan mengarang putih sebagai warna
   teks di atas cream.
-- Jangan memakai Lobster Red untuk body text, tombol kecil, atau latar teks.
+- Jangan memakai Lobster Red untuk body text, tombol kecil, atau latar tombol
+  CTA bertulisan cream; pakai `--accent-strong` untuk tombol CTA.
 - Jangan memakai ikon kamera generik atau ikon pause literal sebagai logo.
 - Jangan menambah suara alarm, musik loop, atau klaim yang tidak ada.
 - Jangan menambah delay pada countdown atau jeda.
@@ -443,6 +536,26 @@ Semua path relatif terhadap root repo.
 - `slot-frame.svg`
 - `sonic-cue.svg`
 
+### Landing — kamera hero & front (10 file)
+
+`assets/brand/kalamora/landing/`
+
+Hero (sudut 3/4):
+
+- `camera-hero.png` — 1600 × 1600, PNG RGBA transparan.
+- `camera-hero.webp` — 1600 × 1600, WebP alpha.
+- `camera-hero-cream.webp` — 1600 × 1600, WebP latar `#F0E8D8`.
+- `camera-hero-800.webp` — 800 × 800, WebP alpha.
+- `camera-hero-cream-800.webp` — 800 × 800, WebP latar `#F0E8D8`.
+
+Tampak depan (animasi eject photobooth):
+
+- `camera-front.png` — 1600 × 1600, PNG RGBA transparan.
+- `camera-front.webp` — 1600 × 1600, WebP alpha.
+- `camera-front-cream.webp` — 1600 × 1600, WebP latar `#F0E8D8`.
+- `camera-front-800.webp` — 800 × 800, WebP alpha.
+- `camera-front-cream-800.webp` — 800 × 800, WebP latar `#F0E8D8`.
+
 ### Font — WOFF2 + lisensi
 
 `assets/brand/kalamora/fonts/`
@@ -474,6 +587,10 @@ Semua path relatif terhadap root repo.
 - Font Instrument Sans dan IBM Plex Mono berlisensi SIL Open Font License 1.1;
   teks lisensi tersimpan di folder `fonts/`.
 - Warna status diturunkan dari palet dan dijelaskan di panduan ini.
+- Aset `camera-hero` dan `camera-front` adalah foto referensi hasil
+  recolor/retouch (konsep, bukan foto produk resmi) tanpa
+  teks atau logo merek; tetap diperiksa ulang sebelum dipakai di kampanye
+  berbayar atau materi cetak.
 - Pengecekan kemiripan merek dan pemeriksaan legal tetap diperlukan sebelum
   pemakaian komersial. Status final-kandidat bukan pernyataan bebas masalah
   merek.
