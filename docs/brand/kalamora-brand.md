@@ -1,0 +1,479 @@
+# Kalamora — Panduan Brand
+
+Status: final-kandidat, menunggu persetujuan user. Dokumen ini menjadi rujukan
+identitas visual dan verbal Kalamora. Aset resmi berada di
+`assets/brand/kalamora/`.
+
+## 1. Identitas
+
+### Nama dan makna
+
+Kalamora adalah gabungan dua kata:
+
+- **Kala** — waktu. Sesuatu yang terus berjalan: hitungan lima detik, masa
+  galeri tiga puluh hari, urutan slot.
+- **Mora** — jeda; satuan durasi bunyi terkecil. Di Kalamora, jeda bukan waktu
+  menunggu, melainkan ruang yang sengaja disiapkan.
+
+Gabungannya berarti **jeda di dalam waktu**. Janji internal brand:
+*"Waktu terus berjalan. Kalamora menahannya sebentar, lalu melepaskannya dengan
+rapi."*
+
+Di teks berjalan, nama selalu ditulis **Kalamora** satu kata. Bentuk
+**KALA MORA** hanya dipakai pada wordmark.
+
+### Produk dan alur
+
+Kalamora adalah web photobox mobile-first. Pengguna memilih template dengan
+1–6 slot, mengikuti hitungan mundur 5 detik dan jeda 2 detik, lalu mendapat
+jepretan sebanyak `min(2 × slot, 10)` tanpa retake. Setelah itu pengguna
+memilih foto dengan mengetuk foto lalu mengetuk slot, dan hasilnya masuk galeri
+pribadi selama 30 hari. Admin dapat mengedit slot template dan mencoba
+photobooth.
+
+### Positioning
+
+Photobox yang memperlakukan sesi seperti partitur pendek: hitungan, jeda,
+jepretan, dan nomor slot memakai bahasa visual yang sama. Terukur, tetapi tidak
+dingin. Kalamora menjaga momen bersama kerabat dan orang terdekat, bukan
+mengambil alih momen itu.
+
+### Kepribadian
+
+Tenang, cerdas, sedikit jenaka, hangat. Kalamora terasa seperti teman yang tahu
+waktu sedang berjalan: singkat, jelas, tidak menyuruh-nyuruh, dan sesekali
+bercanda tipis.
+
+### Target
+
+Orang yang mengabadikan momen bersama kerabat atau orang terdekat, biasanya
+dari ponsel dan dalam suasana santai. Bahasa dan antarmuka tidak boleh
+mengganggu kebersamaan mereka.
+
+## 2. Voice & Tone
+
+### Prinsip
+
+- Pakai kalimat pendek dan kata kerja yang jelas.
+- Beri tahu apa yang sedang terjadi dan apa yang bisa dilakukan berikutnya.
+- Pakai **"kalian"** atau **"kamu"** secara konsisten dalam satu konteks.
+- Angka dan waktu selalu ditulis di mono tabular.
+- Merah untuk aksen dan momen, bukan hiasan latar.
+- Hindari nada menghakimi, panik, atau terlalu ceria. Jangan menambah klaim
+  yang tidak ada di produk.
+
+### Tagline
+
+Tagline utama:
+
+> **Jeda yang jadi foto.**
+
+Aturan pemakaian:
+
+- Tulis persis dengan kapitalisasi dan titik seperti di atas.
+- Tagline boleh berdiri sendiri tanpa wordmark, tetapi tidak digabung dengan
+  wordmark menjadi satu logo baru.
+- Jangan menerjemahkan atau memvariasikan tagline di materi resmi.
+- Untuk kebutuhan ruang sempit, gunakan potongan pendukung berikut secara
+  terpisah dan tidak sebagai tagline utama: "Tahan sebentar, jadi foto." /
+  "Satu jeda, satu foto." / "Waktu berhenti sebentar."
+
+### Contoh microcopy
+
+| Konteks | Copy |
+| --- | --- |
+| Hitung mundur | "Siap? 5… 4… 3…" |
+| Jeda | "Jeda sebentar. Jangan gerak dulu." |
+| Selesai jepret | "8 jepretan selesai. Sekarang pilih yang paling kalian suka." |
+| Izin kamera | "Izinkan kamera supaya Kalamora bisa memotret. Kamu bisa mencabutnya kapan saja dari pengaturan browser." |
+| Galeri kosong | "Belum ada foto di galeri. Sesi pertamamu akan muncul di sini, tersimpan 30 hari." |
+| Galeri terisi | "Tersimpan 30 hari di galeri pribadimu." |
+| Tombol unduh | "Unduh foto" |
+| Tombol hapus | "Hapus foto" |
+| Konfirmasi hapus | "Hapus foto ini dari galeri? Tindakan ini tidak bisa dibatalkan." |
+| Admin | "Templat tersimpan." |
+
+Tombol memakai label pendek berisi kata kerja. Teks status tidak perlu memakai
+tanda seru ganda atau huruf kapital semua, kecuali label fase di mono.
+
+## 3. Warna
+
+### Palet utama 60 / 30 / 10
+
+| Peran | Nama | Hex | Porsi | Fungsi |
+| --- | --- | --- | --- | --- |
+| Surface | Ricotta Cream | `#F0E8D8` | 60% | Latar utama. Tenang, hangat, tidak putih steril. |
+| Ink | Prussian Blue | `#1B3350` | 30% | Teks, struktur, tombol utama, bidang gelap. |
+| Accent | Lobster Red | `#F03A2A` | 10% | Aksen momen: ketukan, flash, fokus, garis, angka besar. |
+
+### Token semantik terang
+
+| Token | Hex | Peran |
+| --- | --- | --- |
+| `--surface` | `#F0E8D8` | Latar utama (60%) |
+| `--surface-raised` | `#E1DBCE` | Blok lembut |
+| `--ink` | `#1B3350` | Teks utama (30%) |
+| `--ink-muted` | `#46576B` | Teks sekunder |
+| `--accent` | `#F03A2A` | Aksen grafis (10%) |
+| `--border` | `#7B848D` | Batas UI |
+| `--border-subtle` | `#D2CFC5` | Hairline dekoratif |
+| `--focus` | `#F03A2A` | Ring fokus |
+| `--danger` | `#A62A1E` | Status error |
+| `--success` | `#2B5F48` | Status tersimpan |
+
+### Token semantik gelap / inverse
+
+| Token | Hex | Peran |
+| --- | --- | --- |
+| `--surface-inverse` | `#1B3350` | Latar gelap |
+| `--surface-inverse-raised` | `#2C415B` | Blok di atas biru |
+| `--ink-inverse` | `#F0E8D8` | Teks di atas biru |
+| `--ink-inverse-muted` | `#C1C0BA` | Teks sekunder di atas biru |
+| `--border-inverse` | `#7B848D` | Batas UI di atas biru |
+| `--focus-inverse` | `#F03A2A` | Ring fokus di atas biru |
+| `--danger-inverse` | `#F08070` | Error di atas biru |
+| `--success-inverse` | `#9ED0B4` | Sukses di atas biru |
+
+Nilai hex di atas adalah sumber kebenaran; jangan membuat turunan warna baru di
+luar token ini.
+
+### Kontras
+
+| Pasangan | Rasio | Aturan |
+| --- | --- | --- |
+| Cream / Blue | 10,54:1 | Aman untuk teks dan UI. |
+| Blue / Red | 3,27:1 | Hanya grafis dan teks besar. |
+| Cream / Red | 3,23:1 | Hanya grafis dan teks besar. |
+| Cream / White | 1,22:1 | Jangan dipakai untuk kontras. |
+
+### Aturan pakai
+
+- Tombol utama memakai biru dengan teks cream. Tombol sekunder memakai cream
+  dengan garis atau teks biru.
+- Lobster Red tidak boleh dipakai untuk body text atau tombol kecil. Merah
+  hanya untuk aksen grafis, ring fokus, status, dan teks besar minimal 24 px
+  (atau 18,66 px bold).
+- Merah dipakai pada momen tertentu saja: ketukan countdown, flash jepretan,
+  ring fokus, garis aksen, dan angka besar. Jangan menjadikannya warna latar
+  atau warna teks utama.
+- Di atas biru, gunakan varian inverse. Jangan menaruh teks biru di atas biru
+  atau merah sebagai latar teks.
+- Status error/sukses memakai token `danger`/`success` sesuai latar, bukan
+  merah terang untuk teks kecil.
+
+## 4. Tipografi
+
+Dua keluarga font, keduanya berlisensi SIL Open Font License 1.1 dan
+di-self-host di `assets/brand/kalamora/fonts/`.
+
+### Instrument Sans — display, judul, UI
+
+- File: `InstrumentSans-latin-var.woff2` (variable, bobot 400–700).
+- Grotesk berkarakter untuk display, judul, dan UI. Punya ketegangan halus di
+  lengkung dan terminal, tetap terbaca di ukuran kecil.
+- Fallback: `ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`.
+
+### IBM Plex Mono — angka, waktu, metadata
+
+- File: `IBM-Plex-Mono-400.woff2`, `IBM-Plex-Mono-500.woff2`,
+  `IBM-Plex-Mono-600.woff2`.
+- Mono humanis untuk countdown, jeda, jumlah jepretan, nomor slot, label fase,
+  dan metadata galeri. Selalu pakai angka tabular.
+- Fallback: `ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace`.
+
+### Skala
+
+| Peran | Font | Ukuran / line-height | Bobot & catatan |
+| --- | --- | --- | --- |
+| Display | Instrument Sans | 40–64 / 0,95–1,0 | 600, tracking −0,04em |
+| Heading | Instrument Sans | 24–32 / 1,1 | 600, tracking −0,02em |
+| Body | Instrument Sans | 16 / 24 | 400, tracking 0 |
+| UI | Instrument Sans | 14–16 / 20–24 | 500, label tombol jelas |
+| Label fase | IBM Plex Mono | 11–12 / 16 | 500, uppercase, tracking 0,08–0,14em |
+| Data / waktu | IBM Plex Mono | 14–96 / 1–1,4 | 500–600, tabular numerals |
+
+Wordmark memakai Instrument Sans Bold. Jangan memakai font lain untuk display
+atau angka.
+
+## 5. Logo & Marka
+
+### Konsep
+
+Huruf K dibangun dari stem dan chevron yang dipisahkan celah selebar satu
+ketuk. Celah itu jeda; bar merah di tengahnya satu ketukan. Wordmark **KALA
+MORA** ditulis dengan Instrument Sans Bold; jarak antar-suku adalah satu ketuk
+dengan blok merah sebagai penanda.
+
+Tanpa ikon kamera. Tanpa ikon pause literal. Tanpa swoosh, gradien, atau
+bayangan.
+
+### Varian file (`assets/brand/kalamora/logo/`)
+
+Simbol:
+
+- `kalamora-symbol-color.svg` — biru + merah.
+- `kalamora-symbol-color-reverse.svg` — untuk latar biru.
+- `kalamora-symbol-mono-blue.svg` — satu warna biru, tanpa tick merah.
+- `kalamora-symbol-mono-cream.svg` — satu warna cream, tanpa tick merah.
+
+Wordmark:
+
+- `kalamora-wordmark-color.svg`
+- `kalamora-wordmark-color-reverse.svg`
+- `kalamora-wordmark-mono-blue.svg`
+- `kalamora-wordmark-mono-cream.svg`
+
+Lockup horizontal:
+
+- `kalamora-lockup-horizontal-color.svg`
+- `kalamora-lockup-horizontal-color-reverse.svg`
+- `kalamora-lockup-horizontal-mono-blue.svg`
+- `kalamora-lockup-horizontal-mono-cream.svg`
+
+Lockup stacked:
+
+- `kalamora-lockup-stacked-color.svg` — untuk ruang sempit.
+- `kalamora-lockup-stacked-color-reverse.svg`
+- `kalamora-lockup-stacked-mono-blue.svg`
+- `kalamora-lockup-stacked-mono-cream.svg`
+
+### Clear space dan ukuran minimum
+
+- Ruang aman minimum di sekeliling logo: **1 ketuk** (satu unit celah marka).
+- Lebar minimum lockup: **120 px**.
+- Simbol diuji pada 48, 32, 24, dan 16 px. Gunakan varian mono untuk ukuran
+  kecil dan favicon.
+- App icon dan favicon tersedia di `assets/brand/kalamora/app-icon/`.
+
+### Latar yang diizinkan
+
+- Varian color di atas Ricotta Cream atau `surface-raised`.
+- Varian color-reverse di atas Prussian Blue.
+- Varian mono-blue di atas latar terang.
+- Varian mono-cream di atas latar gelap.
+- Jangan menempatkan varian color di atas biru tanpa versi reverse.
+
+### Do
+
+- Gunakan file SVG resmi tanpa mengubah proporsi.
+- Beri ruang aman minimal 1 ketuk.
+- Pilih varian sesuai latar dan ukuran.
+- Pada ukuran 16–24 px, pakai simbol mono atau favicon/app icon.
+
+### Don't
+
+- Jangan menambah shadow, gradient, outline, glow, atau efek timbul.
+- Jangan memutar, meregangkan, memotong, atau mengubah warna marka.
+- Jangan memakai ikon kamera generik atau ikon pause literal sebagai logo.
+- Jangan menggabungkan tagline ke dalam marka menjadi lockup baru.
+- Jangan mengubah K menjadi huruf lain atau menutup celah jeda.
+- Jangan memakai wordmark KALA MORA di dalam teks berjalan.
+
+## 6. Ikon & Elemen Grafis
+
+### Sistem ikon
+
+Set ikon UI 24 × 24, stroke 2 px, round cap dan round join, memakai
+`currentColor`. Bentuk mengikuti bahasa marka: tegas, lapang, tidak ramai. Tidak
+ada bayangan.
+
+File di `assets/brand/kalamora/icons/`:
+
+`back.svg`, `camera.svg`, `check.svg`, `clock.svg`, `close.svg`, `delete.svg`,
+`download.svg`, `edit.svg`, `flip-camera.svg`, `gallery.svg`, `move.svg`,
+`plus.svg`, `resize.svg`, `save.svg`, `shutter.svg`, `timer.svg`.
+
+Aturan:
+
+- Ukuran display 24 px; boleh diperbesar ke kelipatan 24 px tanpa mengubah
+  stroke proporsional secara manual.
+- Warna mengikuti `currentColor`; jangan memberi warna kedua di luar token.
+- Ikon berada di dalam area 24 × 24 dengan padding optik yang konsisten.
+- Jangan menambah ikon baru dengan gaya lain; turunkan dari bahasa marka dan
+  grid yang sama.
+
+### Elemen grafis
+
+File di `assets/brand/kalamora/graphics/`:
+
+- `beat-ticks.svg` — ketukan turun.
+- `beat-track.svg` — garis waktu.
+- `slot-frame.svg` — frame slot dengan gutter 1 ketuk.
+- `pattern-ticks.svg` — tile halus untuk latar.
+- `sonic-cue.svg` — penanda sonic cue/instrumen kayu.
+
+Motif inti: **tick** (ketukan waktu), **frame** (batas slot), dan **slot**
+(ruang yang disiapkan). Gunakan seperlunya; pola tick adalah latar halus,
+bukan elemen dekoratif yang ramai.
+
+## 7. Gerak & Sonic Cue
+
+### Prinsip tempo
+
+Satu ketuk per detik. Gerak mengikuti waktu sistem dan tidak menambah delay:
+countdown tetap 5 detik, jeda tetap 2 detik. Satu fokus gerak dalam satu
+momen: satu denyut, satu garis, atau satu snap. Tidak ada parallax, bounce,
+atau glow.
+
+### Tahapan
+
+| Tahap | Gerak | Aturan |
+| --- | --- | --- |
+| Hitung mundur 5 → 1 | Denyut metronom ramah, satu tick per detik | Angka tabular berubah tanpa delay. |
+| Jeda 2 detik | Garis tipis memendek | Bukan spinner; jeda terasa disengaja dan tidak mengulur waktu. |
+| Jepret | Flash singkat 80–120 ms | Lalu kembali ke cream. Satu kilat per jepretan, intensitas rendah, aman untuk mata; bukan strobing, tanpa efek berulang. |
+| Simpan / snap slot | Foto masuk slot dengan snap 160 ms ease-out | Hanya satu snap. |
+
+### Reduced motion
+
+Hormati `prefers-reduced-motion`. Ganti denyut, flash, dan snap dengan
+perubahan state instan. Fungsionalitas tetap sama: countdown dan jeda tetap
+berjalan sesuai durasi, tanpa animasi dekoratif.
+
+### Suara
+
+Corak instrumen kayu, pendek dan rendah. Tidak ada musik loop atau alarm.
+
+- Tick hitung mundur: klik kayu halus, pendek (< 60 ms), satu per detik saat
+  angka turun 5 → 1, volume rendah.
+- Jeda 2 detik: hening; yang bergerak hanya garis visual.
+- Shutter: dua bagian, klik 12 ms + badan 40 ms. Bukan suara kamera DSLR
+  klise.
+- Simpan: satu tick rendah.
+- Audio baru aktif setelah gestur pertama pengguna.
+- Selalu sediakan toggle mute yang jelas dan dapat dijangkau.
+
+## 8. Do / Don't Global
+
+### Do
+
+- Gunakan Ricotta Cream, Prussian Blue, dan Lobster Red sesuai peran dan token.
+- Pertahankan kontras; teks utama memakai biru di atas cream atau cream di
+  atas biru.
+- Beri ruang kosong yang lapang dan hierarki yang tenang.
+- Pakai ikon, elemen grafis, dan gerak dari sistem ini.
+- Tulis copy singkat, jujur, dan sesuai kemampuan produk.
+
+### Don't
+
+- Jangan memakai shadow berlebih, shadow lembut dekoratif, gradient ungu,
+  glassmorphism, maupun efek AI-slop.
+- Jangan memakai tekstur kertas palsu, gaya vintage palsu, atau ornamen
+  dekoratif.
+- Jangan memakai warna di luar token; jangan mengarang putih sebagai warna
+  teks di atas cream.
+- Jangan memakai Lobster Red untuk body text, tombol kecil, atau latar teks.
+- Jangan memakai ikon kamera generik atau ikon pause literal sebagai logo.
+- Jangan menambah suara alarm, musik loop, atau klaim yang tidak ada.
+- Jangan menambah delay pada countdown atau jeda.
+
+Catatan batas kerja: brand hanya membuat aset identitas. Layout halaman,
+komponen, dan prototype adalah tanggung jawab `frontend-engineer` dan belum
+boleh dieksekusi sebelum user menyetujui hasil brand.
+
+## 9. Indeks Aset
+
+Semua path relatif terhadap root repo.
+
+### Logo — 16 SVG
+
+`assets/brand/kalamora/logo/`
+
+- `kalamora-symbol-color.svg`
+- `kalamora-symbol-color-reverse.svg`
+- `kalamora-symbol-mono-blue.svg`
+- `kalamora-symbol-mono-cream.svg`
+- `kalamora-wordmark-color.svg`
+- `kalamora-wordmark-color-reverse.svg`
+- `kalamora-wordmark-mono-blue.svg`
+- `kalamora-wordmark-mono-cream.svg`
+- `kalamora-lockup-horizontal-color.svg`
+- `kalamora-lockup-horizontal-color-reverse.svg`
+- `kalamora-lockup-horizontal-mono-blue.svg`
+- `kalamora-lockup-horizontal-mono-cream.svg`
+- `kalamora-lockup-stacked-color.svg`
+- `kalamora-lockup-stacked-color-reverse.svg`
+- `kalamora-lockup-stacked-mono-blue.svg`
+- `kalamora-lockup-stacked-mono-cream.svg`
+
+### App icon & favicon — 11 file
+
+`assets/brand/kalamora/app-icon/`
+
+- `app-icon.svg`
+- `app-icon-180.png`
+- `app-icon-192.png`
+- `app-icon-512.png`
+- `app-icon-maskable.svg`
+- `app-icon-maskable-512.png`
+- `favicon.svg`
+- `favicon.ico`
+- `favicon-16.png`
+- `favicon-32.png`
+- `favicon-48.png`
+
+### Ikon — 16 SVG
+
+`assets/brand/kalamora/icons/`
+
+- `back.svg`
+- `camera.svg`
+- `check.svg`
+- `clock.svg`
+- `close.svg`
+- `delete.svg`
+- `download.svg`
+- `edit.svg`
+- `flip-camera.svg`
+- `gallery.svg`
+- `move.svg`
+- `plus.svg`
+- `resize.svg`
+- `save.svg`
+- `shutter.svg`
+- `timer.svg`
+
+### Elemen grafis — 5 SVG
+
+`assets/brand/kalamora/graphics/`
+
+- `beat-ticks.svg`
+- `beat-track.svg`
+- `pattern-ticks.svg`
+- `slot-frame.svg`
+- `sonic-cue.svg`
+
+### Font — WOFF2 + lisensi
+
+`assets/brand/kalamora/fonts/`
+
+- `InstrumentSans-latin-var.woff2`
+- `IBM-Plex-Mono-400.woff2`
+- `IBM-Plex-Mono-500.woff2`
+- `IBM-Plex-Mono-600.woff2`
+- `OFL-InstrumentSans.txt`
+- `OFL-IBMPlexMono.txt`
+
+### Brand board
+
+- `assets/brand/kalamora/brand-board.html`
+- `assets/brand/kalamora/brand-board.png`
+
+### Eksplorasi
+
+- `assets/brand/kalamora/explorations/` — folder eksplorasi; saat ini kosong.
+
+## 10. Serah Terima & Legal
+
+- Status identitas: **final-kandidat, menunggu persetujuan user**.
+- Frontend belum mulai membangun prototipe/halaman sampai user menyetujui
+  identitas ini. Layout halaman dan prototype dikerjakan oleh
+  `frontend-engineer`.
+- Aset logo ditulis sebagai path vektor. Gunakan file resmi di
+  `assets/brand/kalamora/` dan jangan menimpa aset tanpa persetujuan.
+- Font Instrument Sans dan IBM Plex Mono berlisensi SIL Open Font License 1.1;
+  teks lisensi tersimpan di folder `fonts/`.
+- Warna status diturunkan dari palet dan dijelaskan di panduan ini.
+- Pengecekan kemiripan merek dan pemeriksaan legal tetap diperlukan sebelum
+  pemakaian komersial. Status final-kandidat bukan pernyataan bebas masalah
+  merek.

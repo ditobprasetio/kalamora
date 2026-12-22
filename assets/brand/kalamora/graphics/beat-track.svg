@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 32" role="img" aria-label="Kalamora beat track">
+  <title>Kalamora beat track</title>
+  <path d="M8 16H312" stroke="#1B3350" stroke-width="1.5"/>
+  <rect x="24" y="5" width="2" height="22" fill="#F03A2A"/>
+  <rect x="56" y="11" width="2" height="10" fill="#1B3350"/>
+  <rect x="88" y="11" width="2" height="10" fill="#1B3350"/>
+  <rect x="120" y="11" width="2" height="10" fill="#1B3350"/>
+  <rect x="152" y="11" width="2" height="10" fill="#1B3350"/>
+  <rect x="184" y="11" width="2" height="10" fill="#1B3350"/>
+  <rect x="216" y="11" width="2" height="10" fill="#1B3350"/>
+  <rect x="248" y="11" width="2" height="10" fill="#1B3350"/>
+  <rect x="280" y="11" width="2" height="10" fill="#1B3350"/>
+</svg>
