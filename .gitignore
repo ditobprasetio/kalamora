@@ -1,0 +1,23 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Dependencies / build / test output
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.log
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Local design references (not shipped)
+/referance/
+/template/

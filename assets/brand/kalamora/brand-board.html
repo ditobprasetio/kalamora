@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1600">
+<title>Kalamora — Brand Board</title>
+<style>
+@font-face{font-family:'Instrument Sans';src:url('fonts/InstrumentSans-latin-var.woff2') format('woff2');font-weight:400 700;font-stretch:75% 100%;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url('fonts/IBM-Plex-Mono-400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url('fonts/IBM-Plex-Mono-500.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url('fonts/IBM-Plex-Mono-600.woff2') format('woff2');font-weight:600;font-display:swap}
+:root{
+  --cream:#F0E8D8;--blue:#1B3350;--red:#F03A2A;--raised:#E1DBCE;--muted:#46576B;
+  --border:#7B848D;--subtle:#D2CFC5;--danger:#A62A1E;--success:#2B5F48;
+  --inv-muted:#C1C0BA;--inv-raised:#2C415B;--inv-danger:#F08070;--inv-success:#9ED0B4;
+  --sans:'Instrument Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{width:1600px;background:var(--cream);color:var(--blue);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{width:1456px;margin:0 auto}
+.mono{font-family:var(--mono)}
+.red{color:var(--red)}
+.dark{background:var(--blue);color:var(--cream)}
+.dark .muted{color:var(--inv-muted)}
+.muted{color:var(--muted)}
+.label{font:500 12px/16px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.section{padding:64px 0}
+.sec-head{display:flex;align-items:baseline;gap:20px;border-top:2px solid currentColor;padding-top:16px;margin-bottom:36px}
+.sec-head .num{font:500 13px/16px var(--mono);letter-spacing:.08em}
+h2{font-weight:600;font-size:52px;line-height:1.02;letter-spacing:-.035em;margin:0 0 12px}
+h3{font-weight:600;font-size:22px;line-height:1.2;letter-spacing:-.02em;margin:0 0 8px}
+p{margin:0}
+.dot{display:inline-block;width:.16em;height:.16em;background:var(--red);margin-left:.06em}
+/* header */
+header{padding:36px 0 56px}
+.topline{display:flex;justify-content:space-between;border-bottom:2px solid var(--blue);padding-bottom:14px;margin-bottom:34px}
+.hero-logo{height:102px;width:auto;display:block;margin-bottom:44px}
+.hero-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:64px;align-items:end}
+h1{font-weight:600;font-size:118px;line-height:.92;letter-spacing:-.045em;margin:0}
+.hero-copy{padding-bottom:10px}
+.hero-copy .lead{font-size:21px;line-height:1.38;letter-spacing:-.01em;margin-bottom:22px}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:7px 18px;font:400 12px/18px var(--mono);color:var(--muted);border-top:1px solid var(--subtle);padding-top:16px}
+.meta b{font-weight:500;color:var(--blue);letter-spacing:.04em;text-transform:uppercase}
+.beat-strip{display:flex;justify-content:space-between;align-items:end;margin-top:46px;border-top:1px solid var(--subtle);padding-top:20px}
+.beat-strip img{height:32px;width:auto}
+/* concept */
+.concept-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:64px;align-items:center;margin-top:28px}
+.concept-big{font-weight:600;font-size:72px;line-height:.98;letter-spacing:-.04em}
+.concept-big .thin{color:var(--inv-muted)}
+.concept-quote{font-size:24px;line-height:1.35;letter-spacing:-.015em;margin-top:26px;max-width:560px}
+.concept-art{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid rgba(240,232,216,.35);padding:28px 20px 18px}
+.concept-art img{height:250px;width:auto}
+.concept-art .cap{font:400 11px/16px var(--mono);letter-spacing:.06em;color:var(--inv-muted);margin-top:14px;text-align:center}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:44px}
+.three .item{border-top:1px solid rgba(240,232,216,.35);padding-top:18px}
+.three .k{font:500 12px/16px var(--mono);letter-spacing:.14em;color:var(--inv-muted);margin-bottom:12px}
+.three h3{font-size:30px;margin-bottom:8px}
+.three p{font-size:16px;line-height:1.5;color:var(--inv-muted)}
+.principle{margin-top:40px;display:flex;gap:14px;flex-wrap:wrap}
+.pill{font:500 12px/16px var(--mono);letter-spacing:.06em;border:1px solid var(--inv-muted);padding:8px 12px;color:var(--cream)}
+.pill.no{border-color:rgba(240,232,216,.3);color:var(--inv-muted)}
+/* mark */
+.mark-top{display:grid;grid-template-columns:1.3fr .7fr;gap:56px;align-items:center;margin-bottom:32px}
+.mark-card{border:1px solid var(--subtle);padding:34px 36px;display:flex;align-items:center;justify-content:center;min-height:170px;background:var(--raised)}
+.mark-card img{height:80px;width:auto;max-width:100%}
+.mark-notes{display:grid;gap:14px;font-size:15px;line-height:1.45}
+.mark-notes b{font-weight:600}
+.mark-notes .mono{font-size:12px;letter-spacing:.02em}
+.variants{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.var{border:1px solid var(--subtle);padding:18px;display:flex;flex-direction:column;gap:14px}
+.var .stage{height:150px;display:flex;align-items:center;justify-content:center;background:var(--cream)}
+.var.blue .stage{background:var(--blue)}
+.var .stage img{max-height:110px;max-width:88%;width:auto}
+.var .meta2{display:flex;justify-content:space-between;font:400 11px/15px var(--mono);letter-spacing:.04em;color:var(--muted)}
+.var.blue .meta2{color:var(--inv-muted)}
+.var.blue{border-color:var(--blue)}
+.sizes{display:flex;align-items:flex-end;gap:34px;border-top:1px solid var(--subtle);margin-top:28px;padding-top:24px}
+.sizes .sz{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.sizes img{display:block}
+.sizes .cap{font:400 11px/15px var(--mono);color:var(--muted);letter-spacing:.04em}
+/* color */
+.ratio{display:flex;height:64px;margin:24px 0 30px;border:2px solid var(--blue)}
+.ratio div{display:flex;align-items:center;padding:0 18px;font:600 13px/1 var(--mono);letter-spacing:.06em}
+.ratio .r60{width:60%;background:var(--cream)}
+.ratio .r30{width:30%;background:var(--blue);color:var(--cream)}
+.ratio .r10{width:10%;background:var(--red);color:var(--cream);justify-content:center}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:28px}
+.swatch{border:1px solid var(--subtle);padding:18px}
+.swatch .chip{height:86px;border:1px solid rgba(27,51,80,.18);margin-bottom:14px}
+.swatch .nm{font-weight:600;font-size:19px;letter-spacing:-.01em;margin-bottom:4px}
+.swatch .hx{font:500 12px/18px var(--mono);letter-spacing:.04em}
+.swatch .rl{font-size:14px;line-height:1.4;color:var(--muted);margin-top:8px}
+.token-wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:28px}
+.tokbox{border:1px solid var(--subtle);padding:22px 24px}
+.tokbox.blue{background:var(--blue);color:var(--cream);border-color:var(--blue)}
+.tokbox h3{font-size:16px;margin-bottom:16px;letter-spacing:-.01em}
+.tokbox.blue h3{color:var(--cream)}
+.tok-list{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px}
+.tok{display:grid;grid-template-columns:18px 1fr auto;gap:8px 10px;align-items:center;font-size:12px;line-height:16px}
+.tok .sw{width:18px;height:18px;border:1px solid var(--subtle);grid-row:span 2}
+.tok-name{font-weight:500;letter-spacing:.01em}
+.tok-hex{font-size:11px;color:var(--muted);letter-spacing:.02em}
+.tok-role{grid-column:2 / span 2;font-size:11px;color:var(--muted);margin-top:-6px}
+.tokbox.blue .tok-name{color:var(--cream)}
+.tokbox.blue .tok-hex, .tokbox.blue .tok-role{color:var(--inv-muted)}
+.tokbox.blue .tok .sw{border-color:rgba(240,232,216,.4)}
+.contrast{margin-top:20px;border-top:1px solid var(--subtle);padding-top:16px;display:grid;gap:8px;font:400 12px/18px var(--mono);color:var(--muted)}
+.contrast b{color:var(--blue);font-weight:500}
+.rule{margin-top:26px;border-left:4px solid var(--red);padding:4px 0 4px 18px;font-size:17px;line-height:1.45;letter-spacing:-.01em}
+/* type */
+.type-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:24px}
+.type-card{border:1px solid var(--subtle);padding:30px 34px}
+.type-card .big{font-size:78px;line-height:.98;letter-spacing:-.045em;font-weight:600;margin-bottom:14px}
+.type-card .mono-big{font:500 46px/1.1 var(--mono);letter-spacing:-.03em;margin-bottom:18px}
+.type-card .sub{font-size:16px;line-height:1.5;color:var(--muted)}
+.type-card .tag{font:400 11px/16px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+.type-card .stack{font:400 11px/17px var(--mono);color:var(--muted);margin-top:16px;border-top:1px solid var(--subtle);padding-top:12px}
+.roles{width:100%;border-collapse:collapse;margin-top:24px;font-size:14px}
+.roles th{text-align:left;font:500 11px/14px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:10px 12px;border-bottom:2px solid var(--blue)}
+.roles td{padding:10px 12px;border-bottom:1px solid var(--subtle);vertical-align:top}
+.roles td:first-child{font-weight:600}
+.roles td.m{font-family:var(--mono);font-size:12px}
+/* icons */
+.icons-grid{display:grid;grid-template-columns:repeat(8,1fr);border-top:1px solid var(--subtle);border-left:1px solid var(--subtle)}
+.ic{height:98px;border-right:1px solid var(--subtle);border-bottom:1px solid var(--subtle);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.ic-name{font-size:10px;letter-spacing:.03em;color:var(--muted)}
+.graphics{display:grid;grid-template-columns:1.2fr 1.2fr 1fr 1fr;gap:18px;margin-top:22px}
+.gfx{border:1px solid var(--subtle);padding:18px;display:flex;flex-direction:column;gap:14px}
+.gfx .stage{height:104px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.gfx img{max-height:96px;max-width:100%;width:auto}
+.gfx .pat{width:96px;height:96px;background-image:url('graphics/pattern-ticks.svg');background-size:48px 48px;border:1px solid var(--subtle)}
+.gfx .cap{font:400 11px/15px var(--mono);color:var(--muted);letter-spacing:.03em}
+/* motion */
+.motion-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:28px 0 34px}
+.step{border-top:1px solid rgba(240,232,216,.4);padding-top:18px}
+.step .stage{height:74px;display:flex;align-items:center;gap:7px;margin-bottom:12px}
+.step .nm{font:500 11px/15px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--inv-muted);margin-bottom:5px}
+.step .ds{font-size:14px;line-height:1.4;color:var(--inv-muted)}
+.tick{width:3px;height:26px;background:var(--cream)}
+.tick.r{background:var(--red);height:38px}
+.hair{height:2px;background:var(--cream)}
+.flash{width:26px;height:26px;background:var(--red)}
+.slotsqn{width:34px;height:34px;border:2px solid var(--cream)}
+.slotsqn.fill{background:var(--cream)}
+.motion-bottom{display:grid;grid-template-columns:1fr 1fr;gap:44px}
+.rule-list{display:grid;gap:11px;margin-top:8px}
+.rule-list .li{display:grid;grid-template-columns:16px 1fr;gap:10px;font-size:15px;line-height:1.45}
+.rule-list .li::before{content:'';width:8px;height:8px;background:var(--red);margin-top:7px}
+.dark .rule-list .li{color:var(--inv-muted)}
+.dark .rule-list .li b{color:var(--cream);font-weight:500}
+.sonic-card{background:var(--cream);color:var(--blue);padding:24px 26px}
+.sonic-card .label{color:var(--muted)}
+.sonic-card img{width:100%;height:auto;display:block;margin:14px 0 8px}
+.sonic-card .legend{display:flex;justify-content:space-between;font:400 10px/14px var(--mono);color:var(--muted);letter-spacing:.04em;margin-bottom:14px}
+.sonic-card p{font-size:14px;line-height:1.5}
+/* voice */
+.voice-grid{display:grid;grid-template-columns:1fr 1fr;gap:44px}
+.copy-list{display:grid;gap:12px;margin-top:18px}
+.copy{border-left:2px solid var(--subtle);padding-left:14px}
+.copy .ctx{font:500 10px/14px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.copy .txt{font-size:17px;line-height:1.35;letter-spacing:-.01em}
+.dodont{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:20px}
+.dd h3{font-size:15px;font-family:var(--mono);font-weight:500;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.dd ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:14px;line-height:1.4;color:var(--muted)}
+.dd li{padding-left:16px;position:relative}
+.dd li::before{content:'';position:absolute;left:0;top:6px;width:7px;height:7px;background:var(--blue)}
+.dd.dont li::before{background:var(--red)}
+/* footer */
+footer{padding:34px 0 42px;border-top:2px solid var(--blue)}
+.foot-grid{display:grid;grid-template-columns:1.1fr 1.4fr .9fr;gap:40px;align-items:start}
+.foot h4{font:500 11px/16px var(--mono);letter-spacing:.12em;text-transform:uppercase;margin:0 0 10px}
+.foot p,.foot li{font-size:12px;line-height:1.65;color:var(--muted);margin:0}
+.foot ul{margin:0;padding:0;list-style:none}
+.foot .mono{font-size:11px;line-height:1.7}
+.status{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;font-weight:500;color:var(--blue)}
+.status::before{content:'';width:10px;height:10px;background:var(--red);flex:none;margin-top:3px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="topline">
+      <span class="label">Kalamora · Identitas Visual · V1</span>
+      <span class="label">Final-kandidat · menunggu persetujuan user</span>
+    </div>
+    <img class="hero-logo" src="logo/kalamora-lockup-horizontal-color.svg" alt="Kalamora lockup">
+    <div class="hero-grid">
+      <h1>Jeda yang<br>jadi foto<span class="dot"></span></h1>
+      <div class="hero-copy">
+        <p class="lead">Kala adalah waktu. Mora adalah jeda. Kalamora menahan waktu sebentar supaya momen bersama kerabat dan orang terdekat bisa tinggal.</p>
+        <div class="meta">
+          <b>Nama</b><span>Kalamora · dibaca ka-la-mo-ra</span>
+          <b>Konsep</b><span>Instrumen Waktu / Notasi Jeda</span>
+          <b>Kategori</b><span>Photobox web, mobile-first</span>
+          <b>Sifat</b><span>Tenang · cerdas · sedikit jenaka · hangat</span>
+        </div>
+      </div>
+    </div>
+    <div class="beat-strip">
+      <img src="graphics/beat-ticks.svg" alt="Motif tick ketukan">
+      <span class="label muted">Satu ketukan · satu detik · satu jejak</span>
+    </div>
+  </div>
+</header>
+
+<section class="dark">
+  <div class="wrap section">
+    <div class="sec-head"><span class="num">01</span><span class="label">Konsep</span></div>
+    <div class="concept-grid">
+      <div>
+        <div class="concept-big">Instrumen Waktu<br><span class="thin">Notasi Jeda</span></div>
+        <p class="concept-quote">Sesi photobox diperlakukan seperti partitur pendek: hitungan, jeda, jepretan, dan nomor slot punya bahasa yang sama. Terukur, tapi tidak dingin.</p>
+      </div>
+      <div class="concept-art">
+        <img src="logo/kalamora-symbol-color-reverse.svg" alt="Simbol Kalamora">
+        <div class="cap">celah = 1 ketuk<br>20 / 256 pada kanvas marka</div>
+      </div>
+    </div>
+    <div class="three">
+      <div class="item"><div class="k">KALA · WAKTU</div><h3>Terus berjalan</h3><p>Hitungan lima detik, masa galeri tiga puluh hari, urutan slot. Waktu tidak berhenti untuk siapa pun.</p></div>
+      <div class="item"><div class="k">MORA · JEDA</div><h3>Satuan terkecil</h3><p>Mora adalah satuan durasi bunyi terkecil. Di sini jeda bukan menunggu, tapi ruang yang sengaja disiapkan.</p></div>
+      <div class="item"><div class="k">KALAMORA</div><h3>Jeda di dalam waktu</h3><p>Waktu terus berjalan. Kalamora menahannya sebentar, lalu melepaskannya dengan rapi.</p></div>
+    </div>
+    <div class="principle">
+      <span class="pill">Tenang</span><span class="pill">Cerdas</span><span class="pill">Sedikit jenaka</span><span class="pill">Hangat untuk orang terdekat</span>
+      <span class="pill no">Tidak berisik</span><span class="pill no">Tidak dingin seperti alat kerja</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap section">
+    <div class="sec-head"><span class="num">02</span><span class="label">Marka</span></div>
+    <h2>Satu celah, satu ketuk.</h2>
+    <div class="mark-top">
+      <div class="mark-card"><img src="logo/kalamora-lockup-horizontal-color.svg" alt="Lockup horizontal Kalamora"></div>
+      <div class="mark-notes">
+        <p><b>Simbol.</b> Huruf K dibangun dari stem dan chevron yang dipisahkan celah selebar satu ketuk. Celah itu jeda; bar merah di tengahnya satu ketukan.</p>
+        <p><b>Wordmark.</b> KALA MORA ditulis dengan Instrument Sans Bold. Jarak antar-suku adalah satu ketuk, dengan blok merah sebagai penanda.</p>
+        <p><b>Aturan nama.</b> Di teks berjalan tulis <span class="mono">Kalamora</span> satu kata. Bentuk <span class="mono">KALA MORA</span> hanya untuk wordmark.</p>
+        <p class="muted mono">Tanpa ikon kamera. Tanpa ikon pause literal. Tanpa swoosh, gradien, atau bayangan.</p>
+      </div>
+    </div>
+    <div class="variants">
+      <div class="var"><div class="stage"><img src="logo/kalamora-symbol-color.svg" style="height:104px" alt="Simbol warna"></div><div class="meta2"><span>symbol · color</span><span>biru + merah</span></div></div>
+      <div class="var"><div class="stage"><img src="logo/kalamora-wordmark-color.svg" alt="Wordmark warna"></div><div class="meta2"><span>wordmark · color</span><span>#1B3350 · #F03A2A</span></div></div>
+      <div class="var"><div class="stage"><img src="logo/kalamora-lockup-stacked-color.svg" style="max-height:118px" alt="Lockup stacked"></div><div class="meta2"><span>lockup · stacked</span><span>untuk ruang sempit</span></div></div>
+      <div class="var blue"><div class="stage"><img src="logo/kalamora-lockup-horizontal-color-reverse.svg" alt="Lockup reverse"></div><div class="meta2"><span>lockup · reverse</span><span>di atas biru</span></div></div>
+      <div class="var"><div class="stage"><img src="logo/kalamora-symbol-mono-blue.svg" style="height:104px" alt="Simbol mono biru"></div><div class="meta2"><span>symbol · mono biru</span><span>satu warna, tanpa tick</span></div></div>
+      <div class="var blue"><div class="stage"><img src="logo/kalamora-symbol-mono-cream.svg" style="height:104px" alt="Simbol mono cream"></div><div class="meta2"><span>symbol · mono cream</span><span>satu warna, tanpa tick</span></div></div>
+    </div>
+    <div class="sizes">
+      <div class="sz"><img src="logo/kalamora-symbol-mono-blue.svg" style="height:48px" alt="48"><span class="cap">48 px</span></div>
+      <div class="sz"><img src="logo/kalamora-symbol-mono-blue.svg" style="height:32px" alt="32"><span class="cap">32 px</span></div>
+      <div class="sz"><img src="logo/kalamora-symbol-mono-blue.svg" style="height:24px" alt="24"><span class="cap">24 px</span></div>
+      <div class="sz"><img src="logo/kalamora-symbol-mono-blue.svg" style="height:16px" alt="16"><span class="cap">16 px</span></div>
+      <div class="sz"><img src="app-icon/favicon-32.png" width="32" height="32" alt="Favicon 32"><span class="cap">favicon 32</span></div>
+      <div class="sz"><img src="app-icon/favicon-16.png" width="16" height="16" alt="Favicon 16"><span class="cap">favicon 16</span></div>
+      <div class="sz"><img src="app-icon/app-icon-180.png" width="64" height="64" alt="App icon"><span class="cap">app icon</span></div>
+      <div class="sz" style="margin-left:auto"><span class="mono" style="font-size:11px;color:var(--muted);line-height:1.6">ruang aman minimum = 1 ketuk<br>ukuran minimum lockup = 120 px lebar</span></div>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--raised)">
+  <div class="wrap section">
+    <div class="sec-head"><span class="num">03</span><span class="label">Warna</span></div>
+    <h2>Palet 60 / 30 / 10.</h2>
+    <div class="ratio">
+      <div class="r60">RICOTTA CREAM · 60%</div>
+      <div class="r30">PRUSSIAN BLUE · 30%</div>
+      <div class="r10">10%</div>
+    </div>
+    <div class="cols">
+      <div class="swatch"><div class="chip" style="background:#F0E8D8"></div><div class="nm">Ricotta Cream</div><div class="hx">#F0E8D8 · surface</div><div class="rl">Latar utama. Tenang, hangat, tidak putih steril. Dipakai mayoritas area.</div></div>
+      <div class="swatch"><div class="chip" style="background:#1B3350"></div><div class="nm">Prussian Blue</div><div class="hx">#1B3350 · ink</div><div class="rl">Teks, struktur, tombol utama, bidang gelap. Kontras 10,54:1 dengan cream.</div></div>
+      <div class="swatch"><div class="chip" style="background:#F03A2A"></div><div class="nm">Lobster Red</div><div class="hx">#F03A2A · accent</div><div class="rl">Aksen kuat di momen tertentu: ketukan, flash, fokus, garis, angka besar. Jangan dipakai untuk body text.</div></div>
+    </div>
+    <div class="token-wrap">
+      <div class="tokbox">
+        <h3>Token semantik · terang</h3>
+        <div class="tok-list"><div class="tok"><span class="sw" style="background:#F0E8D8"></span><span class="tok-name mono">surface</span><span class="tok-hex mono">#F0E8D8</span><span class="tok-role">latar utama · 60%</span></div><div class="tok"><span class="sw" style="background:#E1DBCE"></span><span class="tok-name mono">surface-raised</span><span class="tok-hex mono">#E1DBCE</span><span class="tok-role">blok lembut</span></div><div class="tok"><span class="sw" style="background:#1B3350"></span><span class="tok-name mono">ink</span><span class="tok-hex mono">#1B3350</span><span class="tok-role">teks utama · 30%</span></div><div class="tok"><span class="sw" style="background:#46576B"></span><span class="tok-name mono">ink-muted</span><span class="tok-hex mono">#46576B</span><span class="tok-role">teks sekunder</span></div><div class="tok"><span class="sw" style="background:#F03A2A"></span><span class="tok-name mono">accent</span><span class="tok-hex mono">#F03A2A</span><span class="tok-role">aksen grafis · 10%</span></div><div class="tok"><span class="sw" style="background:#7B848D"></span><span class="tok-name mono">border</span><span class="tok-hex mono">#7B848D</span><span class="tok-role">batas UI</span></div><div class="tok"><span class="sw" style="background:#D2CFC5"></span><span class="tok-name mono">border-subtle</span><span class="tok-hex mono">#D2CFC5</span><span class="tok-role">hairline dekoratif</span></div><div class="tok"><span class="sw" style="background:#F03A2A"></span><span class="tok-name mono">focus</span><span class="tok-hex mono">#F03A2A</span><span class="tok-role">ring fokus</span></div><div class="tok"><span class="sw" style="background:#A62A1E"></span><span class="tok-name mono">danger</span><span class="tok-hex mono">#A62A1E</span><span class="tok-role">status error</span></div><div class="tok"><span class="sw" style="background:#2B5F48"></span><span class="tok-name mono">success</span><span class="tok-hex mono">#2B5F48</span><span class="tok-role">status tersimpan</span></div></div>
+      </div>
+      <div>
+        <div class="tokbox blue">
+          <h3>Token semantik · inverse</h3>
+          <div class="tok-list" style="grid-template-columns:1fr 1fr"><div class="tok"><span class="sw" style="background:#1B3350"></span><span class="tok-name mono">surface-inverse</span><span class="tok-hex mono">#1B3350</span><span class="tok-role">latar gelap</span></div><div class="tok"><span class="sw" style="background:#2C415B"></span><span class="tok-name mono">surface-inverse-raised</span><span class="tok-hex mono">#2C415B</span><span class="tok-role">blok di atas biru</span></div><div class="tok"><span class="sw" style="background:#F0E8D8"></span><span class="tok-name mono">ink-inverse</span><span class="tok-hex mono">#F0E8D8</span><span class="tok-role">teks di atas biru</span></div><div class="tok"><span class="sw" style="background:#C1C0BA"></span><span class="tok-name mono">ink-inverse-muted</span><span class="tok-hex mono">#C1C0BA</span><span class="tok-role">teks sekunder</span></div><div class="tok"><span class="sw" style="background:#7B848D"></span><span class="tok-name mono">border-inverse</span><span class="tok-hex mono">#7B848D</span><span class="tok-role">batas UI</span></div><div class="tok"><span class="sw" style="background:#F03A2A"></span><span class="tok-name mono">focus-inverse</span><span class="tok-hex mono">#F03A2A</span><span class="tok-role">ring fokus</span></div><div class="tok"><span class="sw" style="background:#F08070"></span><span class="tok-name mono">danger-inverse</span><span class="tok-hex mono">#F08070</span><span class="tok-role">error di atas biru</span></div><div class="tok"><span class="sw" style="background:#9ED0B4"></span><span class="tok-name mono">success-inverse</span><span class="tok-hex mono">#9ED0B4</span><span class="tok-role">sukses di atas biru</span></div></div>
+        </div>
+        <div class="contrast">
+          <div><b>cream / blue</b> 10,54:1 — teks aman</div>
+          <div><b>cream / red</b> 3,23:1 — grafis & teks besar saja</div>
+          <div><b>blue / red</b> 3,27:1 — grafis & teks besar saja</div>
+          <div><b>cream / white</b> 1,22:1 — jangan untuk kontras</div>
+        </div>
+      </div>
+    </div>
+    <div class="rule">Lobster red bukan untuk body text atau tombol kecil. Merah hanya untuk aksen grafis, ring fokus, status, dan teks besar ≥ 24 px (atau ≥ 18,66 px bold). Tombol utama: biru dengan teks cream.</div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap section">
+    <div class="sec-head"><span class="num">04</span><span class="label">Tipografi</span></div>
+    <h2>Grotesk yang hidup, mono yang rapi.</h2>
+    <div class="type-grid">
+      <div class="type-card">
+        <div class="tag">Display & UI · Instrument Sans</div>
+        <div class="big">Jeda yang<br>jadi foto.</div>
+        <p class="sub">Grotesk berkarakter untuk display, judul, dan UI. Punya ketegangan halus di lengkung dan terminal, tetap terbaca di ukuran kecil. Bobot 400–700.</p>
+        <div class="stack">OFL · fallback: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif</div>
+      </div>
+      <div class="type-card">
+        <div class="tag">Angka, waktu & metadata · IBM Plex Mono</div>
+        <div class="mono-big">05 · 04 · 03<br>2s / 08 / 30</div>
+        <p class="sub">Mono humanis untuk countdown, jeda, jumlah jepretan, nomor slot, label fase, dan metadata galeri. Pakai angka tabular.</p>
+        <div class="stack">OFL · fallback: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace</div>
+      </div>
+    </div>
+    <table class="roles">
+      <thead><tr><th>Peran</th><th>Font</th><th>Ukuran / line-height</th><th>Bobot & catatan</th></tr></thead>
+      <tbody>
+        <tr><td>Display</td><td>Instrument Sans</td><td class="m">40–64 / 0,95–1,0</td><td>600, tracking −0,04em</td></tr>
+        <tr><td>Heading</td><td>Instrument Sans</td><td class="m">24–32 / 1,1</td><td>600, tracking −0,02em</td></tr>
+        <tr><td>Body</td><td>Instrument Sans</td><td class="m">16 / 24</td><td>400, tracking 0</td></tr>
+        <tr><td>UI</td><td>Instrument Sans</td><td class="m">14–16 / 20–24</td><td>500, label tombol jelas</td></tr>
+        <tr><td>Label fase</td><td>IBM Plex Mono</td><td class="m">11–12 / 16</td><td>500, uppercase, tracking 0,08–0,14em</td></tr>
+        <tr><td>Data / waktu</td><td>IBM Plex Mono</td><td class="m">14–96 / 1–1,4</td><td>500–600, tabular numerals</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section style="background:var(--raised)">
+  <div class="wrap section">
+    <div class="sec-head"><span class="num">05</span><span class="label">Ikon & Grafis</span></div>
+    <h2>Garis 2 px, sudut membulat, tanpa bayangan.</h2>
+    <p class="muted" style="font-size:16px;line-height:1.5;margin-bottom:22px;max-width:860px">Set ikon UI 24 × 24, stroke 2 px, round cap dan join, memakai <span class="mono">currentColor</span>. Bentuk mengikuti bahasa marka: tegas, lapang, tidak ramai.</p>
+    <div class="icons-grid">
+      <div class="ic"><div class="ic-svg"><svg width="32" height="32" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1B3350" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Kalamora back icon">
+  
+  <path d="M14.5 5.5L8 12l6.5 6.5"/>
+</svg>
+</div><div class="ic-name mono">back</div></div>
+      <div class="ic"><div class="ic-svg"><svg width="32" height="32" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1B3350" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Kalamora camera icon">
+  
+  <path d="M5 8.5h2.6l1.4-2.5h6l1.4 2.5H19A1.5 1.5 0 0 1 20.5 10v8a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18v-8A1.5 1.5 0 0 1 5 8.5Z"/><circle cx="12" cy="14" r="3.2"/>
+</svg>
+</div><div class="ic-name mono">camera</div></div>
+      <div class="ic"><div class="ic-svg"><svg width="32" height="32" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1B3350" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Kalamora check icon">
+  
+  <path d="M5 12.5l4.5 4.5L19 7.5"/>
+</svg>
+</div><div class="ic-name mono">check</div></div>
+      <div class="ic"><div class="ic-svg"><svg width="32" height="32" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1B3350" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Kalamora clock icon">
+  
+  <circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 1.8"/>
+</svg>
+</div><div class="ic-name mono">clock</div></div>
+      <div class="ic"><div class="ic-svg"><svg width="32" height="32" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1B3350" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Kalamora close icon">
+  
+  <path d="M6 6l12 12M18 6L6 18"/>
+</svg>
+</div><div class="ic-name mono">close</div></div>
+      <div class="ic"><div class="ic-svg"><svg width="32" height="32" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1B3350" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Kalamora delete icon">
+  
+  <path d="M4.5 6.5h15"/><path d="M9.5 6.5v-2h5v2"/><path d="M6.5 6.5l.9 13a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9l.9-13"/><path d="M10 10.5v6M14 10.5v6"/>
+</svg>
+</div><div class="ic-name mono">delete</div></div>
+      <div class="ic"><div class="ic-svg"><svg width="32" height="32" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1B3350" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Kalamora download icon">
+  
+  <path d="M12 3.5v11"/><path d="M7.5 10L12 14.5 16.5 10"/><path d="M4.5 19.5h15"/>
+</svg>
+</div><div class="ic-name mono">download</div></div>
+      <div class="ic"><div class="ic-svg"><svg width="32" height="32" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1B3350" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Kalamora edit icon">
+  
+  <path d="M4 20l1-4.2L16.4 4.4a1.7 1.7 0 0 1 2.4 0l.8.8a1.7 1.7 0 0 1 0 2.4L8.2 19 4 20Z"/><path d="M14.5 6.3l3.2 3.2"/>
+</svg>
+</div><div class="ic-name mono">edit</div></div>
+      <div class="ic"><div class="ic-svg"><svg width="32" height="32" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1B3350" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Kalamora flip-camera icon">
+  
+  <path d="M4.2 10A8 8 0 0 1 19 6.8"/><path d="M19.3 3.3v3.8h-3.8"/><path d="M19.8 14A8 8 0 0 1 5 17.2"/><path d="M4.7 20.7v-3.8h3.8"/>
+</svg>
+</div><div class="ic-name mono">flip-camera</div></div>
+      <div class="ic"><div class="ic-svg"><svg width="32" height="32" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1B3350" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Kalamora gallery icon">
+  
+  <rect x="3.5" y="4" width="12.5" height="12.5" rx="1.8"/><path d="M19 7.5h.5A1.5 1.5 0 0 1 21 9v10.5a1.5 1.5 0 0 1-1.5 1.5H9a1.5 1.5 0 0 1-1.5-1.5V19"/><path d="M5.8 14l3.2-3.4 2.6 2.6 1.5-1.5 2 2.1"/><circle cx="8.2" cy="8.2" r="1" fill="#1B3350" stroke="none"/>
+</svg>
+</div><div class="ic-name mono">gallery</div></div>
+      <div class="ic"><div class="ic-svg"><svg width="32" height="32" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1B3350" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Kalamora move icon">
+  
+  <path d="M12 3v18M3 12h18"/><path d="M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>
+</svg>
+</div><div class="ic-name mono">move</div></div>
+      <div class="ic"><div class="ic-svg"><svg width="32" height="32" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1B3350" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Kalamora plus icon">
+  
+  <path d="M12 5v14M5 12h14"/>
+</svg>
+</div><div class="ic-name mono">plus</div></div>
+      <div class="ic"><div class="ic-svg"><svg width="32" height="32" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1B3350" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Kalamora resize icon">
+  
+  <path d="M14 4h6v6M20 4l-6.5 6.5"/><path d="M10 20H4v-6M4 20l6.5-6.5"/>
+</svg>
+</div><div class="ic-name mono">resize</div></div>
+      <div class="ic"><div class="ic-svg"><svg width="32" height="32" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1B3350" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Kalamora save icon">
+  
+  <path d="M5.5 3.5h9.6L19.5 8v11.5a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1Z"/><path d="M8 3.5V8h8V3.5"/><path d="M8 15h8v5.5H8z"/>
+</svg>
+</div><div class="ic-name mono">save</div></div>
+      <div class="ic"><div class="ic-svg"><svg width="32" height="32" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1B3350" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Kalamora shutter icon">
+  
+  <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.8" fill="#1B3350" stroke="none"/>
+</svg>
+</div><div class="ic-name mono">shutter</div></div>
+      <div class="ic"><div class="ic-svg"><svg width="32" height="32" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1B3350" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Kalamora timer icon">
+  
+  <circle cx="12" cy="13" r="7.5"/><path d="M9 3h6"/><path d="M12 3v2.5"/><path d="M12 13l3-3"/>
+</svg>
+</div><div class="ic-name mono">timer</div></div>
+    </div>
+    <div class="graphics">
+      <div class="gfx"><div class="stage"><img src="graphics/beat-ticks.svg" alt="Beat ticks"></div><div class="cap">beat-ticks · ketukan turun</div></div>
+      <div class="gfx"><div class="stage"><img src="graphics/beat-track.svg" alt="Beat track"></div><div class="cap">beat-track · garis waktu</div></div>
+      <div class="gfx"><div class="stage"><img src="graphics/slot-frame.svg" style="max-height:96px" alt="Slot frame"></div><div class="cap">slot-frame · gutter 1 ketuk</div></div>
+      <div class="gfx"><div class="stage"><div class="pat"></div></div><div class="cap">pattern-ticks · tile halus</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="dark">
+  <div class="wrap section">
+    <div class="sec-head"><span class="num">06</span><span class="label">Gerak & Suara</span></div>
+    <h2>Satu ketuk per detik.</h2>
+    <div class="motion-grid">
+      <div class="step"><div class="stage"><span class="tick r"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span><span class="tick"></span></div><div class="nm">05 → 01 · hitung mundur</div><div class="ds">Denyut metronom ramah, satu tick per detik. Angka tabular berubah tanpa delay.</div></div>
+      <div class="step"><div class="stage"><span class="hair" style="width:120px"></span><span class="hair" style="width:56px"></span><span class="hair" style="width:20px"></span></div><div class="nm">jeda · 2 detik</div><div class="ds">Garis tipis memendek, bukan spinner. Jeda terasa disengaja dan tidak mengulur waktu.</div></div>
+      <div class="step"><div class="stage"><span class="flash"></span></div><div class="nm">jepret · flash</div><div class="ds">Kilat singkat 80–120 ms, lalu kembali ke cream. Tidak ada efek berulang.</div></div>
+      <div class="step"><div class="stage"><span class="slotsqn"></span><span class="slotsqn fill"></span></div><div class="nm">simpan · snap slot</div><div class="ds">Foto masuk slot dengan snap 160 ms ease-out. Reduced motion: tanpa denyut, flash, atau snap.</div></div>
+    </div>
+    <div class="motion-bottom">
+      <div>
+        <div class="label" style="color:var(--inv-muted);margin-bottom:12px">Aturan gerak</div>
+        <div class="rule-list">
+          <div class="li"><span><b>Tidak menambah delay.</b> Animasi mengikuti waktu sistem, bukan menggantikannya. Countdown tetap 5 detik, jeda tetap 2 detik.</span></div>
+          <div class="li"><span><b>Satu fokus gerak.</b> Satu denyut, satu garis, satu snap. Tidak ada parallax, bounce, atau glow.</span></div>
+          <div class="li"><span><b>Hormati reduced motion.</b> Ganti denyut dan flash dengan perubahan state instan; fungsionalitas tetap sama.</span></div>
+          <div class="li"><span><b>Flash bukan strobing.</b> Satu kilat per jepretan, intensitas rendah, aman untuk mata.</span></div>
+        </div>
+      </div>
+      <div class="sonic-card">
+        <div class="label">Panduan sonic · corak instrumen kayu</div>
+        <img src="graphics/sonic-cue.svg" alt="Sonic cue">
+        <div class="legend"><span>5 tick hitung mundur</span><span>2 dtk hening</span><span>shutter</span></div>
+        <p><b>Tick hitung mundur:</b> klik kayu halus, pendek (&lt; 60 ms), satu per detik 5→1, volume rendah. <b>Jeda 2 dtk:</b> hening; garis visual yang bergerak. <b>Shutter:</b> dua bagian, klik 12 ms + badan 40 ms, bukan suara kamera DSLR klise. <b>Simpan:</b> satu tick rendah. Audio baru aktif setelah gesture pertama, selalu ada toggle yang jelas, tanpa musik loop atau alarm.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap section">
+    <div class="sec-head"><span class="num">07</span><span class="label">Suara & Batas</span></div>
+    <h2>Tenang, cerdas, sedikit jenaka.</h2>
+    <div class="voice-grid">
+      <div>
+        <p style="font-size:17px;line-height:1.5;max-width:620px">Kalamora berbicara seperti teman yang tahu waktu sedang berjalan: singkat, jelas, tidak menyuruh-nyuruh, sesekali bercanda tipis. Pengguna sedang bersama orang terdekat, jadi bahasa menjaga momen, bukan mengambil alih.</p>
+        <div class="copy-list">
+          <div class="copy"><div class="ctx">Hitung mundur</div><div class="txt">Siap? 5… 4… 3…</div></div>
+          <div class="copy"><div class="ctx">Jeda</div><div class="txt">Jeda sebentar. Jangan gerak dulu.</div></div>
+          <div class="copy"><div class="ctx">Selesai jepret</div><div class="txt">8 jepretan selesai. Sekarang pilih yang paling kalian suka.</div></div>
+          <div class="copy"><div class="ctx">Galeri</div><div class="txt">Tersimpan 30 hari di galeri pribadimu.</div></div>
+          <div class="copy"><div class="ctx">Admin</div><div class="txt">Templat tersimpan.</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="dd">
+          <div><h3>Lakukan</h3><ul>
+            <li>Pakai kalimat pendek dan kata kerja jelas.</li>
+            <li>Beri tahu apa yang terjadi dan apa berikutnya.</li>
+            <li>Pakai “kalian” atau “kamu” secara konsisten per konteks.</li>
+            <li>Angka dan waktu selalu di mono tabular.</li>
+            <li>Red untuk aksen dan momen, bukan hiasan latar.</li>
+          </ul></div>
+          <div class="dont"><h3>Jangan</h3><ul>
+            <li>Jangan meniru gaya vintage palsu, tekstur kertas, atau ornamen dekoratif.</li>
+            <li>Jangan pakai gradient ungu, shadow lembut berlebih, atau glassmorphism.</li>
+            <li>Jangan pakai lobster red untuk body text atau tombol kecil.</li>
+            <li>Jangan pakai ikon kamera generik atau ikon pause literal sebagai logo.</li>
+            <li>Jangan menambah suara alarm, musik loop, atau klaim yang tidak ada.</li>
+          </ul></div>
+        </div>
+        <div class="rule" style="margin-top:24px">Tulis “Kalamora” satu kata di semua copy. Bentuk KALA MORA hanya milik wordmark. Tagline utama: “Jeda yang jadi foto.”</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot">
+        <h4>Aset</h4>
+        <ul class="mono">
+          <li>assets/brand/kalamora/logo/ · 16 SVG</li>
+          <li>assets/brand/kalamora/app-icon/ · SVG, PNG, ICO</li>
+          <li>assets/brand/kalamora/icons/ · 16 ikon 24 px</li>
+          <li>assets/brand/kalamora/graphics/ · 5 elemen</li>
+          <li>assets/brand/kalamora/fonts/ · WOFF2 + OFL</li>
+        </ul>
+      </div>
+      <div class="foot">
+        <h4>Panduan</h4>
+        <p class="mono">docs/brand/kalamora-brand.md</p>
+        <p style="margin-top:8px">Logo ditulis sebagai path vektor. Font Instrument Sans dan IBM Plex Mono berlisensi SIL Open Font License 1.1. Warna status diturunkan dari palet dan dijelaskan di panduan.</p>
+      </div>
+      <div class="foot">
+        <h4>Status</h4>
+        <div class="status">Final-kandidat. User menyetujui identitas ini dulu; frontend belum mulai prototipe. Pengecekan kemiripan merek dan legal tetap perlu sebelum pemakaian komersial.</div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
