@@ -593,6 +593,14 @@ Tampak depan (animasi eject photobooth):
 - `assets/brand/kalamora/brand-board.html`
 - `assets/brand/kalamora/brand-board.png`
 
+### Open Graph cover — 1200 × 630
+
+- `assets/brand/kalamora/og/og-cover.png` — 1200 × 630, PNG, latar Ricotta
+  Cream `#F0E8D8`, lockup horizontal color, tagline `A pause, turned into a
+  photo.`, motif beat ticks, kamera `camera-hero`, dan orbit instrumen.
+- Salinan runtime untuk metadata: `client/public/brand/seo/og-cover.png`
+  (identik dengan file di brand kit).
+
 ## 10. Serah Terima & Legal
 
 - Status identitas: **final, menunggu persetujuan user**.
