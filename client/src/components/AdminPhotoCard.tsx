@@ -1,24 +1,16 @@
 import { Link } from 'react-router'
+import type { ServerAdminPhoto } from '../api/types'
 import { formatDate, remainingLabel } from '../lib/format'
-import type { GalleryPhoto } from '../data/types'
-import { useAppStore } from '../store/useAppStore'
-import { TemplateArt } from './TemplateArt'
 
 export function AdminPhotoCard({
   photo,
   index,
 }: {
-  photo: GalleryPhoto
+  photo: ServerAdminPhoto
   index?: number
 }) {
-  const owner = useAppStore((state) =>
-    state.users.find(
-      (user) => user.username.toLowerCase() === photo.owner.toLowerCase(),
-    ),
-  )
-
   return (
-    <li className="flex min-w-0 flex-col border-2 border-ink bg-surface">
+    <article className="flex min-w-0 flex-col border-2 border-ink bg-surface">
       <div className="flex items-center justify-between gap-2 border-b-2 border-ink bg-surface-raised px-3 py-2">
         <span className="mono-data text-xs font-semibold text-ink">
           {index !== undefined
@@ -30,16 +22,13 @@ export function AdminPhotoCard({
         </span>
       </div>
       <div className="bg-surface p-2">
-        <div className="border-2 border-ink bg-surface-raised p-1.5">
-          <TemplateArt
-            image={photo.image}
-            width={photo.width}
-            height={photo.height}
-            slots={photo.slots}
-            shots={photo.shots}
-            transforms={photo.transforms}
-            framed={false}
-            className="border border-border-subtle"
+        <div className="flex aspect-[4/5] w-full items-center justify-center overflow-hidden border-2 border-ink bg-surface-raised p-1.5">
+          <img
+            src={photo.imageUrl}
+            alt={`${photo.templateName} photo by ${photo.owner.username}`}
+            loading={index === 0 ? undefined : 'lazy'}
+            fetchPriority={index === 0 ? 'high' : undefined}
+            className="block h-full w-full object-contain"
           />
         </div>
       </div>
@@ -52,39 +41,36 @@ export function AdminPhotoCard({
             {photo.templateSlug}
           </p>
         </div>
-        <dl className="grid grid-cols-3 border-y border-border-subtle text-xs">
+        <dl className="grid grid-cols-2 border-y border-border-subtle text-xs">
           <div className="py-2 pr-2">
-            <dt className="text-ink-muted">Slots</dt>
-            <dd className="mono-data mt-0.5 text-ink">
-              {photo.slots.length.toString().padStart(2, '0')}
-            </dd>
-          </div>
-          <div className="border-l border-border-subtle px-2 py-2">
             <dt className="text-ink-muted">Saved</dt>
             <dd className="mono-data mt-0.5 text-ink">
               {formatDate(photo.createdAt)}
             </dd>
           </div>
           <div className="border-l border-border-subtle pl-2 py-2">
-            <dt className="text-ink-muted">Storage</dt>
+            <dt className="text-ink-muted">Expires</dt>
             <dd className="mono-data mt-0.5 text-ink">
-              {remainingLabel(photo.expiresAt)}
+              {formatDate(photo.expiresAt)}
+              <span className="mt-0.5 block text-ink-muted">
+                {remainingLabel(photo.expiresAt)}
+              </span>
             </dd>
           </div>
         </dl>
         <div className="border-t border-border-subtle pt-2 text-xs">
           <p className="mono-label text-ink-muted">Owner</p>
           <Link
-            to={`/admin/users/${encodeURIComponent(photo.owner)}`}
+            to={`/admin/users/${encodeURIComponent(photo.owner.username)}`}
             className="mt-1 inline-flex min-h-11 items-center break-all font-medium text-ink underline decoration-accent-strong decoration-2 underline-offset-4 hover:decoration-ink"
           >
-            {photo.owner}
+            {photo.owner.username}
           </Link>
-          {owner?.email && (
-            <p className="break-all text-ink-muted">{owner.email}</p>
+          {photo.owner.email && (
+            <p className="break-all text-ink-muted">{photo.owner.email}</p>
           )}
         </div>
       </div>
-    </li>
+    </article>
   )
 }

@@ -145,6 +145,28 @@ async function ensureSchema() {
             db.Sequelize,
         );
     }
+
+    const [clientCol] = await db.sequelize.query(
+        `SELECT 1 FROM information_schema.columns
+         WHERE table_schema = 'public'
+           AND table_name = 'photos'
+           AND column_name = 'client_request_id'`,
+        { type: QueryTypes.SELECT },
+    );
+    const [clientIdx] = await db.sequelize.query(
+        `SELECT 1 FROM pg_indexes
+         WHERE schemaname = 'public'
+           AND tablename = 'photos'
+           AND indexname = 'photos_user_client_request_idx'`,
+        { type: QueryTypes.SELECT },
+    );
+    if (!clientCol || !clientIdx) {
+        const clientMigration = require("../migrations/20261223000001-add-photos-client-request-id");
+        await clientMigration.up(
+            db.sequelize.getQueryInterface(),
+            db.Sequelize,
+        );
+    }
 }
 
 async function resetDb() {
@@ -228,6 +250,7 @@ async function createPhotoDirect(user, template, overrides = {}) {
         template_id: template.id,
         template_name: template.name,
         template_slug: template.slug,
+        client_request_id: overrides.client_request_id ?? null,
         file_name:
             overrides.file_name ||
             `${user.username}_${template.slug}_${randomUUID()}.jpg`,

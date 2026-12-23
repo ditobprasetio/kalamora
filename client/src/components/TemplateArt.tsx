@@ -1,7 +1,11 @@
 import type { CSSProperties } from 'react'
-import type { DummyShot, Slot, SlotTransform } from '../data/types'
-import { DEFAULT_TRANSFORM, transformCss } from '../lib/transform'
-import { DummyPhoto } from './DummyPhoto'
+import type { PhotoShot, Slot, SlotTransform } from '../data/types'
+import {
+  coverSizeFor,
+  DEFAULT_TRANSFORM,
+  PHOTO_ASPECT,
+  transformCss,
+} from '../lib/transform'
 
 interface TemplateBackgroundProps {
   image: string
@@ -23,12 +27,15 @@ export function TemplateBackground({ image }: TemplateBackgroundProps) {
   )
 }
 
+type ArtShot = Pick<PhotoShot, 'id' | 'index' | 'url'> &
+  Partial<Pick<PhotoShot, 'width' | 'height'>>
+
 interface TemplateArtProps {
   image: string
   width?: number
   height?: number
   slots: Slot[]
-  shots?: Array<DummyShot | null>
+  shots?: Array<ArtShot | null>
   transforms?: Array<SlotTransform | undefined>
   className?: string
   animateSlots?: boolean
@@ -88,6 +95,11 @@ export function TemplateArt({
       {slots.map((slot, index) => {
         const shot = shots?.[index] ?? null
         const transform = transforms?.[index] ?? DEFAULT_TRANSFORM
+        const photoAspect =
+          shot && shot.width && shot.height && shot.width > 0 && shot.height > 0
+            ? shot.width / shot.height
+            : PHOTO_ASPECT
+        const cover = coverSizeFor(slot, width, height, photoAspect)
         return (
           <div
             key={slot.id}
@@ -108,7 +120,18 @@ export function TemplateArt({
                   className="h-full w-full origin-center"
                   style={{ transform: transformCss(transform) }}
                 >
-                  <DummyPhoto shot={shot} />
+                  <div className="relative h-full w-full">
+                    <img
+                      src={shot.url}
+                      alt=""
+                      draggable={false}
+                      className="pointer-events-none absolute left-1/2 top-1/2 block max-w-none -translate-x-1/2 -translate-y-1/2 object-cover"
+                      style={{
+                        width: `${cover.width * 100}%`,
+                        height: `${cover.height * 100}%`,
+                      }}
+                    />
+                  </div>
                 </div>
               </div>
             ) : (

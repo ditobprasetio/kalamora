@@ -1,15 +1,28 @@
 import { Link, Outlet, useNavigate } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
+import { fetchOwnPhotos } from '../lib/adminQueries'
+import { queryKeys } from '../lib/queryClient'
+import { fetchAdminTemplates } from '../lib/templateQueries'
 import { useAppStore } from '../store/useAppStore'
 import { BrandLogo } from './BrandLogo'
 import { NavTab } from './NavTab'
 
 export function AdminLayout() {
   const user = useAppStore((state) => state.user)
-  const templates = useAppStore((state) => state.templates)
-  const photos = useAppStore((state) => state.photos)
+  const templatesQuery = useQuery({
+    queryKey: queryKeys.admin.templates,
+    queryFn: fetchAdminTemplates,
+  })
+  const templates = templatesQuery.data ?? []
+  const templateCount = templatesQuery.data ? templates.length : null
+  const photosQuery = useQuery({
+    queryKey: queryKeys.photos.own,
+    queryFn: fetchOwnPhotos,
+  })
+  const photoCount = photosQuery.data?.total ?? null
   const logout = useAppStore((state) => state.logout)
   const navigate = useNavigate()
-  const tryTemplate = templates[0]
+  const tryTemplate = templates.find((template) => template.isActive) ?? templates[0]
 
   const handleLogout = () => {
     logout()
@@ -90,12 +103,14 @@ export function AdminLayout() {
               <span className="break-all font-medium text-ink">{user.username}</span>
               <span className="hidden h-3 w-px bg-border sm:inline-block" aria-hidden="true" />
               <span className="mono-data">
-                {templates.length.toString().padStart(2, '0')}{' '}
-                {templates.length === 1 ? 'template' : 'templates'}
+                {templateCount !== null
+                  ? templateCount.toString().padStart(2, '0')
+                  : '--'}{' '}
+                {templateCount === 1 ? 'template' : 'templates'}
               </span>
               <span className="mono-data">
-                {photos.length.toString().padStart(2, '0')}{' '}
-                {photos.length === 1 ? 'photo' : 'photos'}
+                {photoCount !== null ? photoCount.toString().padStart(2, '0') : '--'}{' '}
+                {photoCount === 1 ? 'photo' : 'photos'}
               </span>
             </p>
             <p className="text-xs text-ink-muted">A pause, turned into a photo.</p>

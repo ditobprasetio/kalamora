@@ -1,74 +1,117 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
+import { ApiError } from '../api/client'
+import { toAdminDataError, toPhotoDeleteError } from '../api/errors'
+import { photosApi } from '../api/photos'
+import type { ServerPhoto } from '../api/types'
+import { BrandLoader } from '../components/BrandLoader'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { Icon } from '../components/Icon'
 import { Reveal, Stagger, StaggerLi } from '../components/Motion'
 import { SplitReveal } from '../components/SplitReveal'
-import { TemplateFrame } from '../components/TemplateArt'
 import { GridLines } from '../components/Technical'
-import type { GalleryPhoto } from '../data/types'
-import { downloadPhotoSvg } from '../lib/art'
+import { fetchOwnPhotos } from '../lib/adminQueries'
+import { downloadPhotoFile } from '../lib/download'
 import { formatDate, remainingLabel } from '../lib/format'
 import { useReducedMotion } from '../lib/hooks'
-import { wait } from '../lib/wait'
+import { queryKeys } from '../lib/queryClient'
 import { useAppStore } from '../store/useAppStore'
 
 export function GalleryPage() {
-  const user = useAppStore((state) => state.user)
-  const photos = useAppStore((state) => state.photos)
-  const deletePhoto = useAppStore((state) => state.deletePhoto)
   const showToast = useAppStore((state) => state.showToast)
   const reducedMotion = useReducedMotion()
-  const [pendingDelete, setPendingDelete] = useState<GalleryPhoto | null>(null)
-  const [deleting, setDeleting] = useState(false)
-  const [downloadingId, setDownloadingId] = useState<string | null>(null)
-  const [activePhotoId, setActivePhotoId] = useState<string | null>(null)
+  const queryClient = useQueryClient()
+  const photosQuery = useQuery({
+    queryKey: queryKeys.photos.own,
+    queryFn: fetchOwnPhotos,
+  })
+  const photos = photosQuery.data?.photos ?? []
+  const totalPhotos = photosQuery.data?.total ?? photos.length
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) => photosApi.delete(id),
+  })
+  const [pendingDelete, setPendingDelete] = useState<ServerPhoto | null>(null)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [downloadingId, setDownloadingId] = useState<number | null>(null)
+  const [activePhotoId, setActivePhotoId] = useState<number | null>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const lastFocusedRef = useRef<HTMLElement | null>(null)
 
-  const myPhotos = user
-    ? photos.filter((photo) => photo.owner === user.username)
-    : []
-  const activePhoto = activePhotoId
-    ? myPhotos.find((photo) => photo.id === activePhotoId) ?? null
-    : null
+  const activePhoto =
+    activePhotoId === null
+      ? null
+      : photos.find((photo) => photo.id === activePhotoId) ?? null
+  const modalOpen = activePhoto !== null
 
-  const openPhoto = (photo: GalleryPhoto) => {
+  const invalidateGalleries = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: queryKeys.photos.own }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.photos }),
+    ])
+
+  const openPhoto = (photo: ServerPhoto) => {
     lastFocusedRef.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null
     setActivePhotoId(photo.id)
   }
 
-  const handleDownload = async (photo: GalleryPhoto) => {
-    if (downloadingId) return
+  const openDeleteDialog = (photo: ServerPhoto) => {
+    setDeleteError(null)
+    setPendingDelete(photo)
+  }
+
+  const closeDeleteDialog = () => {
+    if (deleteMutation.isPending) return
+    setPendingDelete(null)
+    setDeleteError(null)
+  }
+
+  const handleDownload = async (photo: ServerPhoto) => {
+    if (downloadingId !== null) return
     setDownloadingId(photo.id)
-    await wait(350)
     try {
-      downloadPhotoSvg(photo)
-      showToast('Photo downloaded as an SVG file.')
-    } catch {
-      showToast('Download is not available in this browser.')
+      await downloadPhotoFile(photo.downloadUrl, photo.fileName)
+      showToast('Download started.')
+    } catch (error) {
+      showToast(
+        error instanceof Error && error.message
+          ? error.message
+          : 'Could not download the photo. Please try again.',
+      )
     } finally {
-      setDownloadingId(null)
+      setDownloadingId((current) => (current === photo.id ? null : current))
     }
   }
 
   const confirmDelete = async () => {
-    if (!pendingDelete || deleting) return
-    const deletedId = pendingDelete.id
-    setDeleting(true)
-    await wait(450)
-    deletePhoto(deletedId)
-    setActivePhotoId((current) => (current === deletedId ? null : current))
-    setPendingDelete(null)
-    setDeleting(false)
-    showToast('Photo permanently deleted from your gallery.')
+    if (!pendingDelete || deleteMutation.isPending) return
+    const target = pendingDelete
+    setDeleteError(null)
+    try {
+      await deleteMutation.mutateAsync(target.id)
+      setPendingDelete(null)
+      setActivePhotoId((current) => (current === target.id ? null : current))
+      showToast('Photo permanently deleted from your gallery.')
+      void invalidateGalleries()
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) {
+        setPendingDelete(null)
+        setActivePhotoId((current) => (current === target.id ? null : current))
+        showToast('That photo is no longer in your gallery. Refreshing your photos.')
+        void invalidateGalleries()
+        return
+      }
+      const message = toPhotoDeleteError(error)
+      setDeleteError(message)
+      showToast(message)
+    }
   }
 
   useEffect(() => {
-    if (!activePhotoId) return
+    if (!modalOpen) return
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const focusTimer = window.setTimeout(() => closeButtonRef.current?.focus(), 0)
@@ -78,10 +121,10 @@ export function GalleryPage() {
       document.body.style.overflow = previousOverflow
       if (trigger?.isConnected) trigger.focus()
     }
-  }, [activePhotoId])
+  }, [modalOpen])
 
   useEffect(() => {
-    if (!activePhotoId) return
+    if (!modalOpen) return
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         if (pendingDelete) return
@@ -111,7 +154,7 @@ export function GalleryPage() {
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
-  }, [activePhotoId, pendingDelete])
+  }, [modalOpen, pendingDelete])
 
   return (
     <div className="flex flex-col gap-8">
@@ -126,21 +169,55 @@ export function GalleryPage() {
               trigger="mount"
             />
             <p className="mt-4 max-w-xl text-ink-muted">
-              {myPhotos.length > 0
-                ? 'Saved for 30 days in your private gallery.'
-                : 'No photos in your gallery yet. Your first session will appear here, saved for 30 days.'}
+              {photosQuery.isPending
+                ? 'Loading your private gallery.'
+                : photos.length > 0
+                  ? 'Saved for 30 days in your private gallery.'
+                  : 'No photos in your gallery yet. Your first session will appear here, saved for 30 days.'}
             </p>
           </div>
           <div className="border-l-2 border-ink pl-4">
             <p className="mono-label text-ink-muted">Photos</p>
             <p className="font-mono text-5xl font-semibold leading-none sm:text-6xl">
-              {myPhotos.length.toString().padStart(2, '0')}
+              {photosQuery.data ? totalPhotos.toString().padStart(2, '0') : '--'}
             </p>
           </div>
         </Reveal>
       </section>
 
-      {myPhotos.length === 0 ? (
+      {photosQuery.isPending ? (
+        <section
+          aria-label="Loading photos"
+          className="relative isolate flex min-h-56 items-center justify-center overflow-hidden border-2 border-ink bg-surface-raised p-6"
+        >
+          <GridLines className="text-border-subtle" />
+          <BrandLoader label="Loading photos" />
+        </section>
+      ) : photosQuery.isError ? (
+        <section
+          role="alert"
+          className="relative isolate overflow-hidden border-2 border-ink bg-surface-raised p-6 sm:p-8"
+        >
+          <GridLines className="text-border-subtle" />
+          <div className="relative flex flex-col items-start gap-4">
+            <h2 className="text-2xl font-semibold leading-tight">
+              Could not load your photos.
+            </h2>
+            <p className="max-w-md text-sm leading-6 text-ink-muted">
+              {toAdminDataError(photosQuery.error, 'ownPhotos')}
+            </p>
+            <button
+              type="button"
+              onClick={() => void photosQuery.refetch()}
+              disabled={photosQuery.isFetching}
+              aria-busy={photosQuery.isFetching}
+              className="btn btn-primary min-h-11 w-full min-w-0 sm:w-auto"
+            >
+              {photosQuery.isFetching ? 'Retrying…' : 'Retry'}
+            </button>
+          </div>
+        </section>
+      ) : photos.length === 0 ? (
         <section className="relative isolate overflow-hidden border-2 border-ink bg-surface-raised">
           <GridLines className="text-border-subtle" />
           <div className="relative grid gap-6 p-6 sm:p-10 lg:grid-cols-12 lg:items-center">
@@ -181,7 +258,7 @@ export function GalleryPage() {
       ) : (
         <Stagger>
           <ul className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-            {myPhotos.map((photo) => (
+            {photos.map((photo) => (
               <StaggerLi key={photo.id} className="min-w-0">
                 <button
                   type="button"
@@ -191,18 +268,18 @@ export function GalleryPage() {
                 >
                   <motion.div
                     layoutId={reducedMotion ? undefined : `gallery-photo-${photo.id}`}
-                    className="block"
+                    transition={
+                      reducedMotion
+                        ? { duration: 0 }
+                        : { type: 'spring', stiffness: 300, damping: 34 }
+                    }
+                    className="flex aspect-[4/5] w-full items-center justify-center overflow-hidden border border-border-subtle bg-surface-raised"
                   >
-                    <TemplateFrame
-                      image={photo.image}
-                      width={photo.width}
-                      height={photo.height}
-                      slots={photo.slots}
-                      shots={photo.shots}
-                      transforms={photo.transforms}
-                      framed={false}
-                      frameAspect={4 / 5}
-                      frameClassName="border border-border-subtle"
+                    <img
+                      src={photo.imageUrl}
+                      alt=""
+                      draggable={false}
+                      className="block h-full w-full object-contain"
                     />
                   </motion.div>
                 </button>
@@ -255,18 +332,13 @@ export function GalleryPage() {
                         ? { duration: 0 }
                         : { type: 'spring', stiffness: 300, damping: 34 }
                     }
-                    className="h-full w-full overflow-hidden border border-border-subtle bg-surface-raised"
+                    className="flex h-full w-full items-center justify-center overflow-hidden border border-border-subtle bg-surface-raised"
                   >
-                    <TemplateFrame
-                      image={activePhoto.image}
-                      width={activePhoto.width}
-                      height={activePhoto.height}
-                      slots={activePhoto.slots}
-                      shots={activePhoto.shots}
-                      transforms={activePhoto.transforms}
-                      framed={false}
-                      frameAspect={4 / 5}
-                      frameClassName="h-full w-full"
+                    <img
+                      src={activePhoto.imageUrl}
+                      alt={`${activePhoto.templateName} photo`}
+                      draggable={false}
+                      className="block h-full w-full object-contain"
                     />
                   </motion.div>
                   <button
@@ -283,7 +355,7 @@ export function GalleryPage() {
                     <button
                       type="button"
                       className="btn btn-danger min-h-11 px-2 text-xs"
-                      onClick={() => setPendingDelete(activePhoto)}
+                      onClick={() => openDeleteDialog(activePhoto)}
                       disabled={Boolean(pendingDelete)}
                     >
                       <Icon name="delete" className="size-4" />
@@ -292,7 +364,7 @@ export function GalleryPage() {
                     <button
                       type="button"
                       className="btn btn-secondary min-h-11 px-2 text-xs"
-                      onClick={() => handleDownload(activePhoto)}
+                      onClick={() => void handleDownload(activePhoto)}
                       disabled={downloadingId !== null || Boolean(pendingDelete)}
                       aria-busy={downloadingId === activePhoto.id}
                     >
@@ -338,11 +410,16 @@ export function GalleryPage() {
         confirmLabel="Delete permanently"
         loadingLabel="Deleting…"
         cancelLabel="Cancel"
-        busy={deleting}
-        onConfirm={confirmDelete}
-        onCancel={() => setPendingDelete(null)}
+        busy={deleteMutation.isPending}
+        onConfirm={() => void confirmDelete()}
+        onCancel={closeDeleteDialog}
       >
         <p>This can’t be undone. The photo will be permanently removed.</p>
+        {deleteError && (
+          <p role="alert" className="mt-3 font-medium text-danger">
+            {deleteError}
+          </p>
+        )}
       </ConfirmDialog>
     </div>
   )

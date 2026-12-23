@@ -35,6 +35,20 @@ module.exports = (sequelize, DataTypes) => {
                     min: { args: [1], msg: "template_id minimal 1" },
                 },
             },
+            client_request_id: {
+                type: DataTypes.STRING(64),
+                allowNull: true,
+                validate: {
+                    len: {
+                        args: [8, 64],
+                        msg: "client_request_id harus 8 sampai 64 karakter",
+                    },
+                    is: {
+                        args: [/^[A-Za-z0-9_-]{8,64}$/],
+                        msg: "client_request_id tidak valid",
+                    },
+                },
+            },
             template_name: {
                 type: DataTypes.STRING(60),
                 allowNull: false,
@@ -169,6 +183,11 @@ module.exports = (sequelize, DataTypes) => {
             indexes: [
                 { unique: true, fields: ["file_name"] },
                 { unique: true, fields: ["image_file_id"] },
+                {
+                    name: "photos_user_client_request_idx",
+                    unique: true,
+                    fields: ["user_id", "client_request_id"],
+                },
                 { fields: ["user_id", "created_at"] },
                 { fields: ["template_id"] },
                 { fields: ["expires_at"] },

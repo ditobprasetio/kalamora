@@ -15,6 +15,9 @@ import saveIcon from '../assets/brand/icons/save.svg?raw'
 import shutterIcon from '../assets/brand/icons/shutter.svg?raw'
 import timerIcon from '../assets/brand/icons/timer.svg?raw'
 
+const eyeIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>Kalamora eye icon</title><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>`
+const eyeOffIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>Kalamora eye-off icon</title><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 8 10 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M6.61 6.61A18.15 18.15 0 0 0 2 12s3.5 8 10 8a9.74 9.74 0 0 0 5.39-1.61"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M2 2l20 20"/></svg>`
+
 const rawIcons = {
   back: backIcon,
   camera: cameraIcon,
@@ -24,6 +27,8 @@ const rawIcons = {
   delete: deleteIcon,
   download: downloadIcon,
   edit: editIcon,
+  eye: eyeIcon,
+  'eye-off': eyeOffIcon,
   'flip-camera': flipCameraIcon,
   gallery: galleryIcon,
   move: moveIcon,

@@ -1,13 +1,18 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
 import { motion } from 'motion/react'
+import { toTemplateError } from '../api/errors'
+import { BrandLoader } from '../components/BrandLoader'
 import { Icon } from '../components/Icon'
 import { TemplateFrame } from '../components/TemplateArt'
 import { Reveal } from '../components/Motion'
 import { SplitReveal } from '../components/SplitReveal'
 import { GridLines } from '../components/Technical'
 import { useReducedMotion } from '../lib/hooks'
+import { queryKeys } from '../lib/queryClient'
 import { shotsForSlots } from '../lib/slots'
+import { fetchActiveTemplates } from '../lib/templateQueries'
 import { useAppStore } from '../store/useAppStore'
 
 function circularOffset(index: number, activeIndex: number, count: number): number {
@@ -18,8 +23,11 @@ function circularOffset(index: number, activeIndex: number, count: number): numb
 
 export function TemplatesPage() {
   const user = useAppStore((state) => state.user)
-  const templates = useAppStore((state) => state.templates)
-  const activeTemplates = templates.filter((template) => template.active)
+  const templatesQuery = useQuery({
+    queryKey: queryKeys.templates.active,
+    queryFn: fetchActiveTemplates,
+  })
+  const activeTemplates = templatesQuery.data ?? []
   const reducedMotion = useReducedMotion()
   const [activeIndex, setActiveIndex] = useState(0)
   const templateCount = activeTemplates.length
@@ -62,13 +70,47 @@ export function TemplatesPage() {
           <div className="border-l-2 border-ink pl-4">
             <p className="mono-label text-ink-muted">Active</p>
             <p className="font-mono text-5xl font-semibold leading-none sm:text-6xl">
-              {activeTemplates.length.toString().padStart(2, '0')}
+              {templatesQuery.data
+                ? activeTemplates.length.toString().padStart(2, '0')
+                : '--'}
             </p>
           </div>
         </Reveal>
       </section>
 
-      {activeTemplates.length === 0 ? (
+      {templatesQuery.isPending ? (
+        <section
+          aria-label="Loading templates"
+          className="relative isolate flex min-h-56 items-center justify-center overflow-hidden border-2 border-ink bg-surface-raised p-6"
+        >
+          <GridLines className="text-border-subtle" />
+          <BrandLoader label="Loading templates" />
+        </section>
+      ) : templatesQuery.isError ? (
+        <section
+          role="alert"
+          className="relative isolate overflow-hidden border-2 border-ink bg-surface-raised p-6 sm:p-8"
+        >
+          <GridLines className="text-border-subtle" />
+          <div className="relative flex flex-col items-start gap-4">
+            <h2 className="text-2xl font-semibold leading-tight">
+              Could not load templates.
+            </h2>
+            <p className="max-w-md text-sm leading-6 text-ink-muted">
+              {toTemplateError(templatesQuery.error, 'load')}
+            </p>
+            <button
+              type="button"
+              onClick={() => void templatesQuery.refetch()}
+              disabled={templatesQuery.isFetching}
+              aria-busy={templatesQuery.isFetching}
+              className="btn btn-primary min-h-11 w-full min-w-0 sm:w-auto"
+            >
+              {templatesQuery.isFetching ? 'Retrying…' : 'Retry'}
+            </button>
+          </div>
+        </section>
+      ) : activeTemplates.length === 0 ? (
         <section className="relative isolate overflow-hidden border-2 border-ink bg-surface-inverse text-ink-inverse">
           <GridLines className="text-surface-inverse-raised" />
           <div className="relative grid gap-6 p-6 sm:p-10 lg:grid-cols-12 lg:items-center">
@@ -173,7 +215,7 @@ export function TemplatesPage() {
                         className="absolute inset-0 touch-pan-y"
                       >
                         <TemplateFrame
-                          image={template.image}
+                          image={template.imageUrl}
                           width={template.width}
                           height={template.height}
                           slots={template.slots}

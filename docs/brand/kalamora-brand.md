@@ -1,6 +1,6 @@
 # Kalamora — Panduan Brand
 
-Status: final-kandidat, menunggu persetujuan user. Dokumen ini menjadi rujukan
+Status: final, menunggu persetujuan user. Dokumen ini menjadi rujukan
 identitas visual dan verbal Kalamora. Aset resmi berada di
 `assets/brand/kalamora/`.
 
@@ -56,7 +56,11 @@ mengganggu kebersamaan mereka.
 
 - Pakai kalimat pendek dan kata kerja yang jelas.
 - Beri tahu apa yang sedang terjadi dan apa yang bisa dilakukan berikutnya.
-- Pakai **"kalian"** atau **"kamu"** secara konsisten dalam satu konteks.
+- Copy UI produk (landing, app, email transaksional, tombol, status) ditulis
+  100% dalam bahasa Inggris. Master brand dan materi brand-level boleh
+  berbahasa Indonesia.
+- Untuk copy brand berbahasa Indonesia, pakai **"kalian"** atau **"kamu"**
+  secara konsisten dalam satu konteks.
 - Angka dan waktu selalu ditulis di mono tabular.
 - Merah untuk aksen dan momen, bukan hiasan latar.
 - Hindari nada menghakimi, panik, atau terlalu ceria. Jangan menambah klaim
@@ -64,34 +68,46 @@ mengganggu kebersamaan mereka.
 
 ### Tagline
 
-Tagline utama:
+Tagline master brand (Indonesia):
 
 > **Jeda yang jadi foto.**
 
+Tagline UI produk (Inggris):
+
+> **A pause, turned into a photo.**
+
 Aturan pemakaian:
 
-- Tulis persis dengan kapitalisasi dan titik seperti di atas.
-- Tagline boleh berdiri sendiri tanpa wordmark, tetapi tidak digabung dengan
-  wordmark menjadi satu logo baru.
-- Jangan menerjemahkan atau memvariasikan tagline di materi resmi.
+- `Jeda yang jadi foto.` adalah tagline master brand/asal untuk brand board,
+  dokumen brand, dan materi brand-level berbahasa Indonesia. Tagline boleh
+  berdiri sendiri tanpa wordmark, tetapi tidak digabung dengan wordmark menjadi
+  satu logo baru.
+- Copy UI produk memakai bahasa Inggris. Tagline yang tampil di UI (landing,
+  app, footer, metadata) adalah `A pause, turned into a photo.` Tulis persis
+  dengan kapitalisasi dan titik seperti di atas.
+- Jangan memvariasikan atau menerjemahkan tagline di luar dua bentuk resmi
+  tersebut: versi Indonesia untuk konteks brand, versi Inggris untuk konteks
+  produk.
 - Untuk kebutuhan ruang sempit, gunakan potongan pendukung berikut secara
   terpisah dan tidak sebagai tagline utama: "Tahan sebentar, jadi foto." /
   "Satu jeda, satu foto." / "Waktu berhenti sebentar."
 
 ### Contoh microcopy
 
+Copy UI produk berbahasa Inggris:
+
 | Konteks | Copy |
 | --- | --- |
-| Hitung mundur | "Siap? 5… 4… 3…" |
-| Jeda | "Jeda sebentar. Jangan gerak dulu." |
-| Selesai jepret | "8 jepretan selesai. Sekarang pilih yang paling kalian suka." |
-| Izin kamera | "Izinkan kamera supaya Kalamora bisa memotret. Kamu bisa mencabutnya kapan saja dari pengaturan browser." |
-| Galeri kosong | "Belum ada foto di galeri. Sesi pertamamu akan muncul di sini, tersimpan 30 hari." |
-| Galeri terisi | "Tersimpan 30 hari di galeri pribadimu." |
-| Tombol unduh | "Unduh foto" |
-| Tombol hapus | "Hapus foto" |
-| Konfirmasi hapus | "Hapus foto ini dari galeri? Tindakan ini tidak bisa dibatalkan." |
-| Admin | "Templat tersimpan." |
+| Hitung mundur | "Ready? 5… 4… 3…" |
+| Jeda | "Take a breath. Hold still for a second." |
+| Selesai jepret | "8 shots done. Pick your favourites." |
+| Izin kamera | "Allow camera access so Kalamora can take photos. You can revoke it anytime in your browser settings." |
+| Galeri kosong | "No photos in your gallery yet. Your first session will appear here for 30 days." |
+| Galeri terisi | "Saved to your private gallery for 30 days." |
+| Tombol unduh | "Download photo" |
+| Tombol hapus | "Delete photo" |
+| Konfirmasi hapus | "Delete this photo from your gallery? This can't be undone." |
+| Admin | "Template saved." |
 
 Tombol memakai label pendek berisi kata kerja. Teks status tidak perlu memakai
 tanda seru ganda atau huruf kapital semua, kecuali label fase di mono.
@@ -223,7 +239,8 @@ atau angka.
 Huruf K dibangun dari stem dan chevron yang dipisahkan celah selebar satu
 ketuk. Celah itu jeda; bar merah di tengahnya satu ketukan. Wordmark **KALA
 MORA** ditulis dengan Instrument Sans Bold; jarak antar-suku adalah satu ketuk
-dengan blok merah sebagai penanda.
+dengan blok merah sebagai penanda. Pada lockup horizontal, marka K Kalamora
+menggantikan huruf K pertama wordmark sehingga terbaca **KALAMORA** satu kata.
 
 Tanpa ikon kamera. Tanpa ikon pause literal. Tanpa swoosh, gradien, atau
 bayangan.
@@ -249,7 +266,8 @@ Lockup horizontal:
 Lockup horizontal membaca **KALAMORA** sebagai satu kata: marka K Kalamora
 menggantikan huruf K pertama wordmark, lalu diikuti glyph ALAMORA tanpa K
 kedua. Marka diselaraskan dengan tinggi cap dan baseline ALAMORA; blok merah
-tetap berada di antara A dan M.
+tetap berada di antara A dan M. Semua varian lockup horizontal memakai
+viewBox `0 0 1376 165`.
 
 - `kalamora-lockup-horizontal-color.svg`
 - `kalamora-lockup-horizontal-color-reverse.svg`
@@ -335,7 +353,9 @@ bukan elemen dekoratif yang ramai.
 
 ### Aset kamera — hero landing & photobooth
 
-Folder `assets/brand/kalamora/landing/`:
+Folder `assets/brand/kalamora/landing/` berisi 10 file aset final. Semuanya
+adalah hasil edit foto referensi kamera instan gaya Polaroid yang di-recolor
+dan di-retouch, bukan render 3D/Three.js.
 
 Hero (sudut 3/4):
 
@@ -461,8 +481,9 @@ Corak instrumen kayu, pendek dan rendah. Tidak ada musik loop atau alarm.
 - Jangan menambah delay pada countdown atau jeda.
 
 Catatan batas kerja: brand hanya membuat aset identitas. Layout halaman,
-komponen, dan prototype adalah tanggung jawab `frontend-engineer` dan belum
-boleh dieksekusi sebelum user menyetujui hasil brand.
+komponen, dan prototype dikerjakan oleh `frontend-engineer`. Aset brand kit
+lengkap tetap di `assets/brand/kalamora/`; `client/public/brand/` dan
+`client/public/fonts/` hanya memuat subset runtime yang dipakai aplikasi.
 
 ## 9. Indeks Aset
 
@@ -572,25 +593,22 @@ Tampak depan (animasi eject photobooth):
 - `assets/brand/kalamora/brand-board.html`
 - `assets/brand/kalamora/brand-board.png`
 
-### Eksplorasi
-
-- `assets/brand/kalamora/explorations/` — folder eksplorasi; saat ini kosong.
-
 ## 10. Serah Terima & Legal
 
-- Status identitas: **final-kandidat, menunggu persetujuan user**.
-- Frontend belum mulai membangun prototipe/halaman sampai user menyetujui
-  identitas ini. Layout halaman dan prototype dikerjakan oleh
-  `frontend-engineer`.
+- Status identitas: **final, menunggu persetujuan user**.
+- Frontend memakai subset runtime di `client/public/brand/` dan
+  `client/public/fonts/`. Root `assets/brand/kalamora/` tetap brand kit lengkap;
+  jangan mengganti isi root dengan subset runtime.
 - Aset logo ditulis sebagai path vektor. Gunakan file resmi di
   `assets/brand/kalamora/` dan jangan menimpa aset tanpa persetujuan.
 - Font Instrument Sans dan IBM Plex Mono berlisensi SIL Open Font License 1.1;
   teks lisensi tersimpan di folder `fonts/`.
 - Warna status diturunkan dari palet dan dijelaskan di panduan ini.
-- Aset `camera-hero` dan `camera-front` adalah foto referensi hasil
-  recolor/retouch (konsep, bukan foto produk resmi) tanpa
+- Aset `camera-hero` dan `camera-front` adalah hasil edit foto referensi kamera
+  instan gaya Polaroid yang di-recolor/retouch (bukan render 3D, konsep, bukan
+  foto produk resmi) tanpa
   teks atau logo merek; tetap diperiksa ulang sebelum dipakai di kampanye
   berbayar atau materi cetak.
 - Pengecekan kemiripan merek dan pemeriksaan legal tetap diperlukan sebelum
-  pemakaian komersial. Status final-kandidat bukan pernyataan bebas masalah
+  pemakaian komersial. Status final bukan pernyataan bebas masalah
   merek.

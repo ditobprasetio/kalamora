@@ -353,3 +353,121 @@ test("validasi create template, rename menjaga snapshot foto, dan hard delete te
     expect(recreated.status).toBe(201);
     expect(recreated.body.data.template.slug).toBe("new-frame");
 });
+
+test("dimensi template lebih dari 4096 px ditolak dan file dibersihkan", async () => {
+    const admin = await createUser({
+        username: "admindim",
+        email: "admindim@example.com",
+        role: "admin",
+    });
+    const adminToken = await loginAs(admin.username);
+    const slots = [{ x: 0, y: 0, w: 50, h: 50 }];
+
+    fakeImageKit.state.nextUpload = { width: 4097, height: 1500 };
+    const tooWide = await createTemplateRequest(adminToken, {
+        name: "Too Wide",
+        slots,
+    });
+    expect(tooWide.status).toBe(422);
+    expect(tooWide.body.error.code).toBe("TEMPLATE_DIMENSIONS_TOO_LARGE");
+    expect(await db.Template.count()).toBe(0);
+    expect(fakeImageKit.state.deleted).toContain(
+        fakeImageKit.state.uploads[0].fileId,
+    );
+
+    fakeImageKit.state.nextUpload = { width: 1000, height: 4097 };
+    const tooTall = await createTemplateRequest(adminToken, {
+        name: "Too Tall",
+        slots,
+    });
+    expect(tooTall.status).toBe(422);
+    expect(tooTall.body.error.code).toBe("TEMPLATE_DIMENSIONS_TOO_LARGE");
+    expect(await db.Template.count()).toBe(0);
+    expect(fakeImageKit.state.deleted).toContain(
+        fakeImageKit.state.uploads[1].fileId,
+    );
+
+    fakeImageKit.state.nextUpload = { width: 4096, height: 4096 };
+    const boundary = await createTemplateRequest(adminToken, {
+        name: "Boundary Frame",
+        slots,
+    });
+    expect(boundary.status).toBe(201);
+    expect(boundary.body.data.template.width).toBe(4096);
+    expect(boundary.body.data.template.height).toBe(4096);
+});
+
+test("ganti background terlalu besar ditolak tanpa mengubah template lama", async () => {
+    const admin = await createUser({
+        username: "adminreplace",
+        email: "adminreplace@example.com",
+        role: "admin",
+    });
+    const adminToken = await loginAs(admin.username);
+    const template = await createTemplateDirect({
+        name: "Keep Frame",
+        slug: "keep-frame",
+    });
+    const oldFileId = template.image_file_id;
+
+    fakeImageKit.state.nextUpload = { width: 4097, height: 1000 };
+    const response = await request(app)
+        .put(`/api/admin/templates/${template.id}/image`)
+        .set("Authorization", `Bearer ${adminToken}`)
+        .attach("image", Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]), {
+            filename: "new.jpg",
+            contentType: "image/jpeg",
+        });
+    expect(response.status).toBe(422);
+    expect(response.body.error.code).toBe("TEMPLATE_DIMENSIONS_TOO_LARGE");
+    expect(fakeImageKit.state.deleted).toContain(
+        fakeImageKit.state.uploads[0].fileId,
+    );
+    const row = await db.Template.findByPk(template.id);
+    expect(row.image_file_id).toBe(oldFileId);
+    expect(row.image_url).toBe(template.image_url);
+    expect(await db.ImageDeletionJob.count()).toBe(0);
+});
+
+test("create template membersihkan file saat pencarian slug retry gagal", async () => {
+    const admin = await createUser({
+        username: "admincleanup",
+        email: "admincleanup@example.com",
+        role: "admin",
+    });
+    const adminToken = await loginAs(admin.username);
+    const slots = [{ x: 0, y: 0, w: 50, h: 50 }];
+    const findOneSpy = jest
+        .spyOn(db.Template, "findOne")
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce(null)
+        .mockRejectedValueOnce(new Error("slug lookup failed"));
+    const createSpy = jest
+        .spyOn(db.Template, "create")
+        .mockRejectedValueOnce(
+            Object.assign(
+                new Error(
+                    "duplicate key value violates unique constraint templates_slug_key",
+                ),
+                {
+                    name: "SequelizeUniqueConstraintError",
+                    fields: { slug: "retry-frame" },
+                },
+            ),
+        );
+    try {
+        const response = await createTemplateRequest(adminToken, {
+            name: "Retry Frame",
+            slots,
+        });
+        expect(response.status).toBe(500);
+        expect(fakeImageKit.state.uploads).toHaveLength(1);
+        expect(fakeImageKit.state.deleted).toContain(
+            fakeImageKit.state.uploads[0].fileId,
+        );
+        expect(await db.Template.count()).toBe(0);
+    } finally {
+        findOneSpy.mockRestore();
+        createSpy.mockRestore();
+    }
+});

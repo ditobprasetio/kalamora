@@ -13,13 +13,10 @@ import { Icon } from '../components/Icon'
 import { Reveal, Stagger, StaggerItem, StaggerLi } from '../components/Motion'
 import { SplitReveal } from '../components/SplitReveal'
 import type { SessionUser } from '../data/types'
+import { homePathForRole } from '../lib/authRoutes'
 import { useFinePointer, useReducedMotion } from '../lib/hooks'
 import { ease } from '../lib/motion'
 import { useAppStore } from '../store/useAppStore'
-
-function appPathFor(user: SessionUser) {
-  return user.role === 'admin' ? '/admin/templates' : '/templates'
-}
 
 function GridLines({ className = '' }: { className?: string }) {
   const patternId = useId().replace(/:/g, '')
@@ -156,7 +153,7 @@ function LandingHeader({ user }: { user: SessionUser | null }) {
           <div className="hidden shrink-0 items-center gap-2 md:flex">
             {user ? (
               <Link
-                to={appPathFor(user)}
+                to={homePathForRole(user.role)}
                 className="btn btn-primary whitespace-nowrap px-3 lg:px-5"
               >
                 Open app
@@ -270,7 +267,7 @@ function LandingHeader({ user }: { user: SessionUser | null }) {
                 <div className="mt-auto flex flex-col gap-2 border-t border-border-subtle pt-4">
                   {user ? (
                     <Link
-                      to={appPathFor(user)}
+                      to={homePathForRole(user.role)}
                       onClick={closeMenu}
                       className="btn btn-primary w-full"
                     >
@@ -349,7 +346,7 @@ function clampPointer(value: number) {
 }
 
 function Hero({ user }: { user: SessionUser | null }) {
-  const heroTo = user ? appPathFor(user) : '/register'
+  const heroTo = user ? homePathForRole(user.role) : '/register'
   const reduced = useReducedMotion()
   const finePointer = useFinePointer()
   const magneticActive = finePointer && !reduced
@@ -825,7 +822,7 @@ function ClosingCta({ user }: { user: SessionUser | null }) {
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:flex-col">
               {user ? (
                 <Link
-                  to={appPathFor(user)}
+                  to={homePathForRole(user.role)}
                   className="btn btn-primary w-full px-6 sm:w-auto"
                 >
                   Open app
@@ -913,7 +910,7 @@ function LandingFooter({ user }: { user: SessionUser | null }) {
               {user ? (
                 <li>
                   <Link
-                    to={appPathFor(user)}
+                    to={homePathForRole(user.role)}
                     className="inline-flex min-h-11 items-center text-sm text-ink hover:text-accent-strong"
                   >
                     Open app

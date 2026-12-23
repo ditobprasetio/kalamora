@@ -315,3 +315,118 @@ test("kegagalan upload ImageKit membalas 502 tanpa membuat row foto", async () =
     expect(await db.Photo.count()).toBe(0);
     expect(await db.ImageDeletionJob.count()).toBe(0);
 });
+
+test("replay clientRequestId sama untuk user sama membalas 200 foto yang sama tanpa upload ulang", async () => {
+    const user = await createUser();
+    const template = await createTemplateDirect();
+    const token = await loginAs(user.username);
+    const clientRequestId = "photo_req_12345";
+
+    const first = await postPhoto(token, {
+        templateId: template.id,
+        fields: { clientRequestId },
+    });
+    expect(first.status).toBe(201);
+    expect(fakeImageKit.state.uploads).toHaveLength(1);
+
+    const second = await postPhoto(token, {
+        templateId: template.id,
+        fields: { clientRequestId },
+    });
+    expect(second.status).toBe(200);
+    expect(second.body.data.photo.id).toBe(first.body.data.photo.id);
+    expect(fakeImageKit.state.uploads).toHaveLength(1);
+    expect(await db.Photo.count()).toBe(1);
+    const row = await db.Photo.findOne();
+    expect(row.client_request_id).toBe(clientRequestId);
+});
+
+test("clientRequestId invalid ditolak 400 tanpa upload dan tanpa row", async () => {
+    const user = await createUser();
+    const template = await createTemplateDirect();
+    const token = await loginAs(user.username);
+
+    for (const clientRequestId of ["short", "bad id!", "x".repeat(65)]) {
+        const response = await postPhoto(token, {
+            templateId: template.id,
+            fields: { clientRequestId },
+        });
+        expect(response.status).toBe(400);
+    }
+    expect(fakeImageKit.state.uploads).toHaveLength(0);
+    expect(await db.Photo.count()).toBe(0);
+});
+
+test("clientRequestId sama untuk user berbeda membuat foto baru masing-masing", async () => {
+    const userA = await createUser({
+        username: "usera",
+        email: "usera@example.com",
+        storageKey: randomUUID(),
+    });
+    const userB = await createUser({
+        username: "userb",
+        email: "userb@example.com",
+        storageKey: randomUUID(),
+    });
+    const template = await createTemplateDirect();
+    const tokenA = await loginAs(userA.username);
+    const tokenB = await loginAs(userB.username);
+    const clientRequestId = "shared_req_12345";
+
+    const first = await postPhoto(tokenA, {
+        templateId: template.id,
+        fields: { clientRequestId },
+    });
+    const second = await postPhoto(tokenB, {
+        templateId: template.id,
+        fields: { clientRequestId },
+    });
+    expect(first.status).toBe(201);
+    expect(second.status).toBe(201);
+    expect(first.body.data.photo.id).not.toBe(second.body.data.photo.id);
+    expect(await db.Photo.count()).toBe(2);
+    expect(fakeImageKit.state.uploads).toHaveLength(2);
+});
+
+test("tanpa clientRequestId dua upload tetap membuat dua foto", async () => {
+    const user = await createUser();
+    const template = await createTemplateDirect();
+    const token = await loginAs(user.username);
+
+    const first = await postPhoto(token, { templateId: template.id });
+    const second = await postPhoto(token, { templateId: template.id });
+    expect(first.status).toBe(201);
+    expect(second.status).toBe(201);
+    expect(first.body.data.photo.id).not.toBe(second.body.data.photo.id);
+    expect(await db.Photo.count()).toBe(2);
+});
+
+test("balapan dua request dengan clientRequestId sama hanya membuat satu foto", async () => {
+    const user = await createUser();
+    const template = await createTemplateDirect();
+    const token = await loginAs(user.username);
+    const clientRequestId = "race_req_12345";
+
+    const [first, second] = await Promise.all([
+        postPhoto(token, {
+            templateId: template.id,
+            fields: { clientRequestId },
+        }),
+        postPhoto(token, {
+            templateId: template.id,
+            fields: { clientRequestId },
+        }),
+    ]);
+    expect([first.status, second.status].sort()).toEqual([200, 201]);
+    expect(first.body.data.photo.id).toBe(second.body.data.photo.id);
+    expect(await db.Photo.count()).toBe(1);
+    for (const uploaded of fakeImageKit.state.uploads) {
+        const row = await db.Photo.findOne({ where: { image_file_id: uploaded.fileId } });
+        if (!row) {
+            const job = await db.ImageDeletionJob.findOne({
+                where: { file_id: uploaded.fileId },
+            });
+            expect(job).toBeTruthy();
+        }
+    }
+});

@@ -84,6 +84,31 @@ function templateUniqueConflict(err) {
     return "other";
 }
 
+const MAX_TEMPLATE_DIMENSION = 4096;
+
+async function rejectOversizedTemplate(
+    db,
+    imagekit,
+    uploaded,
+    { logger, worker },
+) {
+    if (
+        uploaded.width <= MAX_TEMPLATE_DIMENSION &&
+        uploaded.height <= MAX_TEMPLATE_DIMENSION
+    ) {
+        return;
+    }
+    await cleanupUploadedFile(db, imagekit, uploaded.fileId, {
+        logger,
+        worker,
+    });
+    throw new AppError(
+        422,
+        "TEMPLATE_DIMENSIONS_TOO_LARGE",
+        `Dimensi gambar melebihi batas maksimal ${MAX_TEMPLATE_DIMENSION} px per sisi`,
+    );
+}
+
 function createAdminController({
     db,
     env,
@@ -131,51 +156,59 @@ function createAdminController({
                 folder: joinFolder(env.IMAGEKIT_TEMPLATE_FOLDER),
                 mimeType: fileInfo.mimeType,
             });
+            await rejectOversizedTemplate(db, imagekit, uploaded, {
+                logger,
+                worker,
+            });
 
             let template = null;
-            let candidateSlug = slug;
-            for (let attempt = 0; attempt < 3; attempt += 1) {
-                try {
-                    template = await db.Template.create({
-                        name: fields.name,
-                        slug: candidateSlug,
-                        image_url: uploaded.url,
-                        image_file_id: uploaded.fileId,
-                        width: uploaded.width,
-                        height: uploaded.height,
-                        slots: fields.slots,
-                        is_active: true,
-                    });
-                    break;
-                } catch (err) {
-                    const conflict = templateUniqueConflict(err);
-                    if (conflict === "slug" && attempt < 2) {
-                        candidateSlug = await findAvailableSlug(
-                            db,
-                            fields.name,
-                        );
-                        continue;
+            try {
+                let candidateSlug = slug;
+                for (let attempt = 0; attempt < 3; attempt += 1) {
+                    try {
+                        template = await db.Template.create({
+                            name: fields.name,
+                            slug: candidateSlug,
+                            image_url: uploaded.url,
+                            image_file_id: uploaded.fileId,
+                            width: uploaded.width,
+                            height: uploaded.height,
+                            slots: fields.slots,
+                            is_active: true,
+                        });
+                        break;
+                    } catch (err) {
+                        const conflict = templateUniqueConflict(err);
+                        if (conflict === "slug" && attempt < 2) {
+                            candidateSlug = await findAvailableSlug(
+                                db,
+                                fields.name,
+                            );
+                            continue;
+                        }
+                        if (conflict === "name") {
+                            throw new AppError(
+                                409,
+                                "TEMPLATE_NAME_CONFLICT",
+                                "Nama template sudah dipakai",
+                            );
+                        }
+                        if (conflict === "slug") {
+                            throw new AppError(
+                                409,
+                                "TEMPLATE_NAME_CONFLICT",
+                                "Slug template sudah dipakai",
+                            );
+                        }
+                        throw err;
                     }
-                    await cleanupUploadedFile(db, imagekit, uploaded.fileId, {
-                        logger,
-                        worker,
-                    });
-                    if (conflict === "name") {
-                        throw new AppError(
-                            409,
-                            "TEMPLATE_NAME_CONFLICT",
-                            "Nama template sudah dipakai",
-                        );
-                    }
-                    if (conflict === "slug") {
-                        throw new AppError(
-                            409,
-                            "TEMPLATE_NAME_CONFLICT",
-                            "Slug template sudah dipakai",
-                        );
-                    }
-                    throw err;
                 }
+            } catch (err) {
+                await cleanupUploadedFile(db, imagekit, uploaded.fileId, {
+                    logger,
+                    worker,
+                });
+                throw err;
             }
 
             res.status(201).json({
@@ -273,6 +306,10 @@ function createAdminController({
                 fileName,
                 folder: joinFolder(env.IMAGEKIT_TEMPLATE_FOLDER),
                 mimeType: fileInfo.mimeType,
+            });
+            await rejectOversizedTemplate(db, imagekit, uploaded, {
+                logger,
+                worker,
             });
             let updatedTemplate = null;
             try {

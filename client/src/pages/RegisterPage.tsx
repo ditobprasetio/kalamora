@@ -1,31 +1,20 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { BrandLogo } from '../components/BrandLogo'
-import { Icon } from '../components/Icon'
+import { LoadingPage } from '../components/BrandLoader'
+import { PasswordField } from '../components/PasswordField'
+import { PasswordRules } from '../components/PasswordRules'
 import { Reveal } from '../components/Motion'
 import { SplitReveal } from '../components/SplitReveal'
 import { GridLines } from '../components/Technical'
-import { wait } from '../lib/wait'
+import { postLoginPath } from '../lib/authRoutes'
+import { passwordChecks, passwordMeetsPolicy } from '../lib/passwordPolicy'
 import { useAppStore } from '../store/useAppStore'
-
-function passwordChecks(password: string) {
-  return {
-    length: password.length >= 8,
-    upper: /[A-Z]/.test(password),
-    number: /\d/.test(password),
-    symbol: /[^A-Za-z0-9]/.test(password),
-  }
-}
-
-const checkLabels: Array<{ key: keyof ReturnType<typeof passwordChecks>; label: string }> = [
-  { key: 'length', label: 'At least 8 characters' },
-  { key: 'upper', label: 'One uppercase letter' },
-  { key: 'number', label: 'One number' },
-  { key: 'symbol', label: 'One symbol' },
-]
 
 export function RegisterPage() {
   const user = useAppStore((state) => state.user)
+  const authStatus = useAppStore((state) => state.authStatus)
+  const token = useAppStore((state) => state.token)
   const register = useAppStore((state) => state.register)
   const showToast = useAppStore((state) => state.showToast)
   const navigate = useNavigate()
@@ -33,21 +22,38 @@ export function RegisterPage() {
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [errors, setErrors] = useState<{
     username?: string
     email?: string
     password?: string
+    confirmPassword?: string
     general?: string
   }>({})
   const [submitting, setSubmitting] = useState(false)
 
+  if (authStatus === 'loading' && token) {
+    return <LoadingPage />
+  }
+
   if (user) {
-    return (
-      <Navigate to={user.role === 'admin' ? '/admin/templates' : '/templates'} replace />
-    )
+    return <Navigate to={postLoginPath(user.role)} replace />
   }
 
   const checks = passwordChecks(password)
+
+  const clearErrors = (...keys: Array<keyof typeof errors>) => {
+    setErrors((prev) => {
+      const hasGeneral = Boolean(prev.general)
+      const hasField = keys.some((key) => Boolean(prev[key]))
+      if (!hasGeneral && !hasField) return prev
+      const next: typeof prev = { ...prev, general: undefined }
+      for (const key of keys) next[key] = undefined
+      return next
+    })
+  }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -62,8 +68,11 @@ export function RegisterPage() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       nextErrors.email = 'Enter a valid email address.'
     }
-    if (!passwordChecks(password).length || !passwordChecks(password).upper || !passwordChecks(password).number || !passwordChecks(password).symbol) {
+    if (!passwordMeetsPolicy(password)) {
       nextErrors.password = 'Password does not meet all requirements yet.'
+    }
+    if (confirmPassword !== password) {
+      nextErrors.confirmPassword = 'Passwords do not match.'
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -73,21 +82,20 @@ export function RegisterPage() {
 
     setErrors({})
     setSubmitting(true)
-    await wait(450)
-    const result = register(cleanUsername, cleanEmail, password)
+    const result = await register(cleanUsername, cleanEmail, password)
+    setSubmitting(false)
     if (!result.ok) {
-      setSubmitting(false)
-      setErrors({ general: result.error ?? 'Sign-up failed. Try again.' })
+      setErrors({
+        general: result.error ?? 'Sign-up failed. Try again.',
+        ...result.fieldErrors,
+      })
       return
     }
     showToast('Account created. Welcome to Kalamora.')
     const nextUser = useAppStore.getState().user
-    navigate(nextUser?.role === 'admin' ? '/admin/templates' : '/templates', {
-      replace: true,
-    })
+    if (!nextUser) return
+    navigate(postLoginPath(nextUser.role), { replace: true })
   }
-
-  const allChecksPassed = Object.values(checks).every(Boolean)
 
   return (
     <div className="relative flex min-h-dvh flex-col overflow-x-clip bg-surface text-ink">
@@ -159,7 +167,10 @@ export function RegisterPage() {
                         autoComplete="username"
                         className="input"
                         value={username}
-                        onChange={(event) => setUsername(event.target.value)}
+                        onChange={(event) => {
+                          setUsername(event.target.value)
+                          clearErrors('username')
+                        }}
                         aria-invalid={Boolean(errors.username)}
                         aria-describedby={errors.username ? 'register-username-error' : undefined}
                       />
@@ -184,7 +195,10 @@ export function RegisterPage() {
                         autoComplete="email"
                         className="input"
                         value={email}
-                        onChange={(event) => setEmail(event.target.value)}
+                        onChange={(event) => {
+                          setEmail(event.target.value)
+                          clearErrors('email')
+                        }}
                         aria-invalid={Boolean(errors.email)}
                         aria-describedby={errors.email ? 'register-email-error' : undefined}
                       />
@@ -198,80 +212,43 @@ export function RegisterPage() {
                       )}
                     </div>
 
-                    <div className="flex flex-col gap-1.5">
-                      <label htmlFor="register-password" className="label">
-                        Password
-                      </label>
-                      <input
-                        id="register-password"
-                        name="password"
-                        type="password"
-                        autoComplete="new-password"
-                        className="input"
-                        value={password}
-                        onChange={(event) => setPassword(event.target.value)}
-                        aria-invalid={Boolean(errors.password)}
-                        aria-describedby={
-                          errors.password
-                            ? 'register-password-error register-password-rules'
-                            : 'register-password-rules'
-                        }
-                      />
-                      {errors.password && (
-                        <p
-                          id="register-password-error"
-                          className="text-sm font-medium text-danger"
-                        >
-                          {errors.password}
-                        </p>
-                      )}
-                      <div className="border border-border-subtle bg-surface-raised p-3">
-                        <p className="mono-label text-ink-muted">Password rules</p>
-                        <ul
-                          id="register-password-rules"
-                          aria-live="polite"
-                          className="mt-2"
-                        >
-                          {checkLabels.map((item, index) => {
-                            const passed = checks[item.key]
-                            return (
-                              <li
-                                key={item.key}
-                                className={`flex items-center gap-2 border-t border-border-subtle py-1.5 text-sm first:border-t-0 first:pt-0 last:pb-0 ${
-                                  passed ? 'text-ink' : 'text-ink-muted'
-                                }`}
-                              >
-                                <span className="mono-data text-[11px] text-ink-muted">
-                                  {String(index + 1).padStart(2, '0')}
-                                </span>
-                                {passed ? (
-                                  <Icon
-                                    name="check"
-                                    className="size-4 shrink-0 text-accent-strong"
-                                  />
-                                ) : (
-                                  <span
-                                    className="h-4 w-4 shrink-0 border border-ink-muted"
-                                    aria-hidden="true"
-                                  />
-                                )}
-                                <span>{item.label}</span>
-                                <span className="sr-only">
-                                  {passed ? ' met' : ' not met'}
-                                </span>
-                              </li>
-                            )
-                          })}
-                        </ul>
-                      </div>
-                    </div>
+                    <PasswordField
+                      id="register-password"
+                      name="password"
+                      label="Password"
+                      value={password}
+                      onChange={(value) => {
+                        setPassword(value)
+                        clearErrors('password', 'confirmPassword')
+                      }}
+                      show={showPassword}
+                      onToggleShow={() => setShowPassword((visible) => !visible)}
+                      error={errors.password}
+                      describedBy="register-password-rules"
+                    />
+                    <PasswordRules id="register-password-rules" checks={checks} />
+
+                    <PasswordField
+                      id="register-confirm-password"
+                      name="confirmPassword"
+                      label="Confirm password"
+                      value={confirmPassword}
+                      onChange={(value) => {
+                        setConfirmPassword(value)
+                        clearErrors('confirmPassword')
+                      }}
+                      show={showConfirmPassword}
+                      onToggleShow={() =>
+                        setShowConfirmPassword((visible) => !visible)
+                      }
+                      error={errors.confirmPassword}
+                    />
 
                     <button
                       type="submit"
                       disabled={submitting}
                       aria-busy={submitting}
                       className="btn btn-primary mt-2 w-full"
-                      aria-disabled={submitting || !allChecksPassed}
                     >
                       {submitting ? 'Creating account…' : 'Create account'}
                     </button>
@@ -349,7 +326,7 @@ export function RegisterPage() {
       <footer className="relative z-10 border-t-2 border-ink bg-surface">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6 lg:px-8">
           <p className="text-xs text-ink-muted">
-            Prototype data stays in this browser. No connection to a server.
+            Account data is stored on the Kalamora server.
           </p>
           <p className="mono-label text-ink-muted">A pause, turned into a photo.</p>
         </div>
