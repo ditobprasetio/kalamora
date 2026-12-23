@@ -103,6 +103,20 @@ function createPhotoController({
             const fields = photoUploadFieldsSchema.parse(req.body || {});
             const fileInfo = validateImageFile(req.file, { kind: "photo" });
 
+            if (fields.clientRequestId) {
+                const existing = await db.Photo.findOne({
+                    where: {
+                        user_id: req.user.id,
+                        client_request_id: fields.clientRequestId,
+                    },
+                });
+                if (existing) {
+                    return res
+                        .status(200)
+                        .json({ data: { photo: serializePhoto(existing) } });
+                }
+            }
+
             const template = await db.Template.findByPk(fields.templateId);
             if (!template) {
                 throw new AppError(
@@ -169,6 +183,7 @@ function createPhotoController({
                         template_id: template.id,
                         template_name: template.name,
                         template_slug: template.slug,
+                        client_request_id: fields.clientRequestId ?? null,
                         file_name: fileName,
                         image_file_id: uploaded.fileId,
                         image_url: uploaded.url,
@@ -182,6 +197,29 @@ function createPhotoController({
                     });
                     break;
                 } catch (err) {
+                    if (
+                        err &&
+                        err.name === "SequelizeUniqueConstraintError" &&
+                        fields.clientRequestId
+                    ) {
+                        const existing = await db.Photo.findOne({
+                            where: {
+                                user_id: req.user.id,
+                                client_request_id: fields.clientRequestId,
+                            },
+                        });
+                        if (existing) {
+                            await queueAndCleanupUploadedFile(
+                                db,
+                                imagekit,
+                                uploaded.fileId,
+                                { logger, worker },
+                            );
+                            return res.status(200).json({
+                                data: { photo: serializePhoto(existing) },
+                            });
+                        }
+                    }
                     if (
                         err &&
                         err.name === "SequelizeUniqueConstraintError" &&

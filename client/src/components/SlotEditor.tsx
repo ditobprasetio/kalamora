@@ -164,7 +164,7 @@ export function SlotEditor({
           type="button"
           onClick={addSlot}
           disabled={slots.length >= 6}
-          className="btn btn-inverse-outline min-h-11 px-3 text-xs"
+          className="btn btn-inverse-outline min-h-11 shrink-0 whitespace-nowrap px-3 text-xs"
         >
           <Icon name="plus" className="size-4" />
           Add slot
@@ -288,7 +288,7 @@ export function SlotEditor({
                       : 'border-border-subtle'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex min-w-0 flex-wrap items-center gap-2">
                     <button
                       type="button"
@@ -316,7 +316,7 @@ export function SlotEditor({
                     type="button"
                     disabled={slots.length <= 1}
                     onClick={() => removeSlot(slot.id)}
-                    className="btn btn-danger min-h-11 shrink-0 px-2 text-xs"
+                    className="btn btn-danger min-h-11 shrink-0 whitespace-nowrap px-2 text-xs"
                   >
                     <Icon name="delete" className="size-4" />
                     Remove

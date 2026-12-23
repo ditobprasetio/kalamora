@@ -1,5 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { toTemplateError } from '../../api/errors'
+import { adminTemplatesApi } from '../../api/templates'
+import { BrandLoader } from '../../components/BrandLoader'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Icon } from '../../components/Icon'
 import { Reveal, Stagger, StaggerLi } from '../../components/Motion'
@@ -7,28 +11,54 @@ import { SplitReveal } from '../../components/SplitReveal'
 import { TemplateFrame } from '../../components/TemplateArt'
 import { GridLines } from '../../components/Technical'
 import type { Template } from '../../data/types'
+import { queryKeys } from '../../lib/queryClient'
 import { shotsForSlots } from '../../lib/slots'
-import { wait } from '../../lib/wait'
+import {
+  fetchAdminTemplates,
+  invalidateTemplateQueries,
+} from '../../lib/templateQueries'
 import { useAppStore } from '../../store/useAppStore'
 
 export function AdminTemplatesPage() {
-  const templates = useAppStore((state) => state.templates)
-  const deleteTemplate = useAppStore((state) => state.deleteTemplate)
   const showToast = useAppStore((state) => state.showToast)
+  const queryClient = useQueryClient()
+  const templatesQuery = useQuery({
+    queryKey: queryKeys.admin.templates,
+    queryFn: fetchAdminTemplates,
+  })
+  const templates = templatesQuery.data ?? []
   const [pendingDelete, setPendingDelete] = useState<Template | null>(null)
-  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) => adminTemplatesApi.delete(id),
+    onSuccess: async () => {
+      await invalidateTemplateQueries(queryClient, { photos: true })
+      setPendingDelete(null)
+      showToast('Template deleted.')
+    },
+    onError: (error) => {
+      setDeleteError(toTemplateError(error, 'delete'))
+    },
+  })
 
-  const confirmDelete = async () => {
+  const deleteTemplate = deleteMutation.mutate
+  const deleting = deleteMutation.isPending
+  const confirmDelete = () => {
     if (!pendingDelete || deleting) return
-    setDeleting(true)
-    await wait(450)
+    setDeleteError('')
     deleteTemplate(pendingDelete.id)
+  }
+  const cancelDelete = () => {
+    if (deleting) return
     setPendingDelete(null)
-    setDeleting(false)
-    showToast('Template deleted.')
+    setDeleteError('')
+  }
+  const openDelete = (template: Template) => {
+    setDeleteError('')
+    setPendingDelete(template)
   }
 
-  const activeCount = templates.filter((template) => template.active).length
+  const activeCount = templates.filter((template) => template.isActive).length
   const inactiveCount = templates.length - activeCount
 
   return (
@@ -63,25 +93,63 @@ export function AdminTemplatesPage() {
         <div className="border-r-2 border-ink p-3 sm:p-4">
           <dt className="mono-label text-ink-muted">Total</dt>
           <dd className="mt-1 font-mono text-3xl font-semibold leading-none sm:text-4xl">
-            {templates.length.toString().padStart(2, '0')}
+            {templatesQuery.data
+              ? templates.length.toString().padStart(2, '0')
+              : '--'}
           </dd>
         </div>
         <div className="border-r-2 border-ink bg-ink p-3 sm:p-4">
           <dt className="mono-label text-ink-inverse-muted">Active</dt>
           <dd className="mt-1 font-mono text-3xl font-semibold leading-none text-ink-inverse sm:text-4xl">
-            {activeCount.toString().padStart(2, '0')}
+            {templatesQuery.data
+              ? activeCount.toString().padStart(2, '0')
+              : '--'}
           </dd>
         </div>
         <div className="p-3 sm:p-4">
           <dt className="mono-label text-ink-muted">Inactive</dt>
           <dd className="mt-1 font-mono text-3xl font-semibold leading-none text-ink-muted sm:text-4xl">
-            {inactiveCount.toString().padStart(2, '0')}
+            {templatesQuery.data
+              ? inactiveCount.toString().padStart(2, '0')
+              : '--'}
           </dd>
         </div>
       </dl>
       </Reveal>
 
-      {templates.length === 0 ? (
+      {templatesQuery.isPending ? (
+        <section
+          aria-label="Loading templates"
+          className="relative isolate flex min-h-56 items-center justify-center overflow-hidden border-2 border-ink bg-surface-raised p-6"
+        >
+          <GridLines className="text-border-subtle" />
+          <BrandLoader label="Loading templates" />
+        </section>
+      ) : templatesQuery.isError ? (
+        <section
+          role="alert"
+          className="relative isolate overflow-hidden border-2 border-ink bg-surface-raised p-6 sm:p-8"
+        >
+          <GridLines className="text-border-subtle" />
+          <div className="relative flex flex-col items-start gap-4">
+            <h2 className="text-2xl font-semibold leading-tight">
+              Could not load templates.
+            </h2>
+            <p className="max-w-md text-sm leading-6 text-ink-muted">
+              {toTemplateError(templatesQuery.error, 'load')}
+            </p>
+            <button
+              type="button"
+              onClick={() => void templatesQuery.refetch()}
+              disabled={templatesQuery.isFetching}
+              aria-busy={templatesQuery.isFetching}
+              className="btn btn-primary min-h-11 w-full min-w-0 sm:w-auto"
+            >
+              {templatesQuery.isFetching ? 'Retrying…' : 'Retry'}
+            </button>
+          </div>
+        </section>
+      ) : templates.length === 0 ? (
         <section className="relative isolate overflow-hidden border-2 border-ink bg-surface-raised">
           <GridLines className="text-border-subtle" />
           <Reveal className="relative flex flex-col items-start gap-5 p-6 sm:p-10">
@@ -123,7 +191,9 @@ export function AdminTemplatesPage() {
               All templates
             </h2>
             <p className="mono-data text-sm text-ink-muted">
-              {templates.length.toString().padStart(2, '0')}{' '}
+              {templatesQuery.data
+              ? templates.length.toString().padStart(2, '0')
+              : '--'}{' '}
               {templates.length === 1 ? 'template' : 'templates'} in library
             </p>
           </div>
@@ -143,26 +213,26 @@ export function AdminTemplatesPage() {
                     </span>
                     <span
                       className={`inline-flex items-center gap-1.5 border px-1.5 py-0.5 text-xs font-medium ${
-                        template.active
+                        template.isActive
                           ? 'border-success bg-surface text-success'
                           : 'border-border bg-surface text-ink-muted'
                       }`}
                     >
                       <span
                         className={`inline-block size-2 ${
-                          template.active
+                          template.isActive
                             ? 'bg-success'
                             : 'border border-ink-muted'
                         }`}
                         aria-hidden="true"
                       />
-                      {template.active ? 'Active' : 'Inactive'}
+                      {template.isActive ? 'Active' : 'Inactive'}
                     </span>
                   </div>
                   <div className="bg-surface p-2">
                     <div className="border-2 border-ink bg-surface-raised p-1.5">
                       <TemplateFrame
-                        image={template.image}
+                        image={template.imageUrl}
                         width={template.width}
                         height={template.height}
                         slots={template.slots}
@@ -213,7 +283,7 @@ export function AdminTemplatesPage() {
                       </Link>
                       <button
                         type="button"
-                        onClick={() => setPendingDelete(template)}
+                        onClick={() => openDelete(template)}
                         className="btn btn-danger col-span-2 px-2 text-xs"
                       >
                         <Icon name="delete" className="size-4" />
@@ -237,7 +307,7 @@ export function AdminTemplatesPage() {
         cancelLabel="Cancel"
         busy={deleting}
         onConfirm={confirmDelete}
-        onCancel={() => setPendingDelete(null)}
+        onCancel={cancelDelete}
       >
         <p>
           {pendingDelete ? `“${pendingDelete.name}”` : 'This template'} will be
@@ -245,6 +315,11 @@ export function AdminTemplatesPage() {
           sessions. Existing gallery photos stay safe with their snapshot name,
           slug, and dimensions.
         </p>
+        {deleteError && (
+          <p role="alert" className="mt-2 text-sm text-danger">
+            {deleteError}
+          </p>
+        )}
       </ConfirmDialog>
     </div>
   )

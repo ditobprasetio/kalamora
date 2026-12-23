@@ -23,17 +23,3 @@ export function remainingLabel(expiresAt: string): string {
   if (days <= 0) return 'Storage window ended'
   return days === 1 ? '1 day left' : `${days} days left`
 }
-
-export function expiresInThirtyDays(from = new Date()): string {
-  const expires = new Date(from)
-  expires.setDate(expires.getDate() + 30)
-  return expires.toISOString()
-}
-
-export function safeFileSlug(input: string): string {
-  const slug = input
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-  return slug || 'kalamora'
-}

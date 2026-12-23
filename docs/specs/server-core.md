@@ -102,12 +102,15 @@ tidak pernah menerima foto mentah hasil jepretan.
 1. `POST /api/admin/templates` menerima multipart field `image`, `name`, dan
    `slots` (string JSON array). Server memvalidasi file dan slots, mengunggah
    background ke ImageKit folder template, lalu menyimpan row template dengan
-   `width` dan `height` dari respons ImageKit.
-2. `PATCH /api/admin/templates/:id` menerima JSON `{ name?, slots?, is_active? }`.
+   `width` dan `height` dari respons ImageKit. Sisi terpanjang gambar maksimal
+   4096 px; bila melebihi batas, file yang sudah terunggah dibersihkan dan
+   server membalas `422` dengan code `TEMPLATE_DIMENSIONS_TOO_LARGE`.
+2. `PATCH /api/admin/templates/:id` menerima JSON `{ name?, slots?, isActive? }`.
    `slots` selalu diganti seluruhnya. Perubahan nama akan membuat ulang `slug`.
 3. `PUT /api/admin/templates/:id/image` mengganti gambar background. Upload
-   gambar baru dulu, update row, lalu `image_file_id` lama dimasukkan ke
-   antrean hapus. Foto galeri lama tidak terpengaruh.
+   gambar baru dulu (batas dimensi 4096 px per sisi dan pembersihan file saat
+   gagal sama seperti create), update row, lalu `image_file_id` lama
+   dimasukkan ke antrean hapus. Foto galeri lama tidak terpengaruh.
 4. `DELETE /api/admin/templates/:id` menghapus template secara permanen.
    Dalam satu transaksi: masukkan `image_file_id` background template ke
    `image_deletion_jobs`, lalu hapus row template. FK `photos.template_id`
@@ -123,8 +126,12 @@ tidak pernah menerima foto mentah hasil jepretan.
 
 1. Client mengambil 10 foto, memilih foto sejumlah slot template, menyusun
    komposisi, dan menghasilkan satu JPEG final sesuai resolusi template.
-2. `POST /api/photos` menerima multipart `image` dan `templateId`. Template
-   harus ada dan `is_active = true`.
+2. `POST /api/photos` menerima multipart `image`, `templateId`, dan field
+   opsional `clientRequestId` (8–64 karakter `[A-Za-z0-9_-]`). Template harus
+   ada dan `is_active = true`. Jika `clientRequestId` sudah pernah tersimpan
+   untuk user yang sama, server mengembalikan foto yang sudah ada dengan `200`
+   `{ photo }` tanpa upload file baru atau row baru; unique constraint
+   `(user_id, client_request_id)` menjaga balapan dua request identik.
 3. Server memvalidasi tipe file, ukuran, dan magic bytes JPEG sebelum upload.
 4. Server menyusun `file_name`:
    `<username>_<template-slug>_<YYYY-MM-DD-HH-mm-ss>.jpg`, waktu Asia/Jakarta
@@ -441,7 +448,7 @@ Objek template publik: `id`, `name`, `slug`, `imageUrl`, `width`, `height`,
 
 | Method dan Path | Auth | Input | Output |
 | --- | --- | --- | --- |
-| `POST /api/photos` | Bearer | multipart `image`, `templateId` | `201` `{ photo }` |
+| `POST /api/photos` | Bearer | multipart `image`, `templateId`, `clientRequestId?` | `201` `{ photo }` (baru) / `200` `{ photo }` (replay idempotent) |
 | `GET /api/photos` | Bearer | query paginasi | daftar foto milik user, belum kedaluwarsa |
 | `DELETE /api/photos/:id` | Bearer | param id | `204` tanpa body |
 
@@ -463,8 +470,9 @@ maupun bisa dihapus (dianggap tidak ada, `404`).
 | `GET /api/admin/users` | Bearer admin | query paginasi | daftar `{ id, username, email, role, createdAt }` |
 | `GET /api/admin/photos` | Bearer admin | query paginasi, opsional `userId` integer positif | foto semua user yang belum kedaluwarsa, plus `owner: { id, username, email }`; bila `userId` diberikan hanya foto milik user tersebut |
 
-Tidak ada endpoint `DELETE` untuk template maupun user. Route admin wajib
-memeriksa role dari token yang sudah diverifikasi, bukan dari input.
+Tidak ada endpoint `DELETE` untuk user. Hapus template tersedia lewat
+`DELETE /api/admin/templates/:id`. Route admin wajib memeriksa role dari
+token yang sudah diverifikasi, bukan dari input.
 
 ## Keamanan Data
 
@@ -496,9 +504,16 @@ memeriksa role dari token yang sudah diverifikasi, bukan dari input.
   boleh di folder tetap karena bukan data pribadi. Respons error tidak
   membocorkan kredensial atau isi respons mentah ImageKit.
 - CORS: origin diambil dari env `CORS_ORIGIN` berupa daftar origin dipisah
-  koma; tidak boleh wildcard `*` di production. Karena auth memakai header
-  `Authorization` Bearer, `credentials` tidak diperlukan. Method dan header
-  yang diizinkan dibatasi.
+  koma; tidak boleh wildcard `*` di production. Di production setiap origin
+  wajib `https://` dan tidak boleh localhost/`127.0.0.1`. Karena auth memakai
+  header `Authorization` Bearer, `credentials` tidak diperlukan. Method dan
+  header yang diizinkan dibatasi.
+- Header keamanan respons API: `X-Content-Type-Options: nosniff`,
+  `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`,
+  `Permissions-Policy: camera=(self), microphone=(), geolocation=()`,
+  `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, dan
+  `Cache-Control: no-store` untuk seluruh `/api`. `Strict-Transport-Security`
+  ditambahkan saat `NODE_ENV=production`.
 - Error handler terpusat: error tak terduga dibalas `500` dengan pesan generik,
   tanpa stack trace. Log tidak memuat password, token, private key, atau isi
   file.
@@ -593,7 +608,7 @@ memeriksa role dari token yang sudah diverifikasi, bukan dari input.
 - Slots di luar batas, overlap, jumlah 0 atau lebih dari 6, field asing, file
   non-gambar, dan file lebih dari 10 MB ditolak tanpa menyisakan file yatim di
   ImageKit.
-- `PATCH` bisa mengubah nama, slots, dan `is_active`. Rename memperbarui slug
+- `PATCH` bisa mengubah nama, slots, dan `isActive`. Rename memperbarui slug
   dan tidak mengubah snapshot foto lama.
 - `PUT` background mengganti file, dan `image_file_id` lama masuk antrean
   hapus.
@@ -612,6 +627,10 @@ memeriksa role dari token yang sudah diverifikasi, bukan dari input.
   dan file ImageKit dengan nama `username_slug_YYYY-MM-DD-HH-mm-ss.jpg` dalam
   WIB, di folder `storage_key` user.
 - Dua upload pada detik yang sama menghasilkan suffix `_2` tanpa gagal unik.
+- Upload ulang dengan `clientRequestId` yang sama untuk user yang sama
+  mengembalikan foto yang sama (`200`) tanpa row/file baru; user berbeda atau
+  `clientRequestId` berbeda tetap membuat foto baru. `clientRequestId` invalid
+  ditolak `400`.
 - JPEG dengan dimensi berbeda dari template ditolak `422` dan file tidak
   tertinggal di ImageKit.
 - File non-JPEG, lebih dari 5 MB, atau magic bytes palsu ditolak `400`/`413`.

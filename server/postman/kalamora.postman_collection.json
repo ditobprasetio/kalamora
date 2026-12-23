@@ -375,6 +375,13 @@
                                     "type": "text",
                                     "value": "{{templateId}}",
                                     "description": "ID template aktif. Tersimpan otomatis dari Create Template atau diisi manual."
+                                },
+                                {
+                                    "key": "clientRequestId",
+                                    "type": "text",
+                                    "value": "",
+                                    "disabled": true,
+                                    "description": "Opsional. 8-64 karakter [A-Za-z0-9_-]. Request ulang dengan nilai sama untuk user yang sama mengembalikan 200 dengan foto yang sudah ada."
                                 }
                             ]
                         }

@@ -13,6 +13,13 @@ const photoUploadFieldsSchema = z
                 (value) => Number.isSafeInteger(value),
                 "templateId tidak valid",
             ),
+        clientRequestId: z
+            .string()
+            .regex(
+                /^[A-Za-z0-9_-]{8,64}$/,
+                "clientRequestId harus 8-64 karakter dan hanya berisi huruf, angka, _, atau -",
+            )
+            .optional(),
     })
     .strict();
 

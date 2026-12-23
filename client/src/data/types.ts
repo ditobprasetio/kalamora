@@ -6,17 +6,12 @@ export interface SlotTransform {
   scale: number
 }
 
-export interface UserRecord {
-  username: string
-  email: string
-  role: Role
-  joinedAt: string
-}
-
 export interface SessionUser {
+  id: number
   username: string
   email: string
   role: Role
+  createdAt: string
 }
 
 export interface Slot {
@@ -28,44 +23,24 @@ export interface Slot {
 }
 
 export interface Template {
-  id: string
+  id: number
   name: string
-  /** Uploaded template image as a local data URL. */
-  image: string
+  slug: string
+  imageUrl: string
   width: number
   height: number
-  active: boolean
+  isActive: boolean
   slots: Slot[]
-}
-
-export interface DummyShot {
-  id: string
-  seed: number
-  index: number
-}
-
-export interface GalleryPhoto {
-  id: string
-  owner: string
-  templateId?: string | null
-  templateName: string
-  templateSlug: string
-  image: string
-  width: number
-  height: number
-  slots: Slot[]
-  shots: Array<DummyShot | null>
-  transforms: SlotTransform[]
   createdAt: string
-  expiresAt: string
+  updatedAt: string
 }
 
-export interface TemplateDraft {
-  id?: string
-  name: string
-  image: string
+export interface PhotoShot {
+  id: string
+  index: number
+  blob: Blob
+  url: string
   width: number
   height: number
-  active: boolean
-  slots: Slot[]
 }
+

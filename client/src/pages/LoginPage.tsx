@@ -1,56 +1,64 @@
 import { useState, type FormEvent } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { BrandLogo } from '../components/BrandLogo'
-import { Reveal, Stagger, StaggerItem } from '../components/Motion'
+import { LoadingPage } from '../components/BrandLoader'
+import { Reveal } from '../components/Motion'
 import { SplitReveal } from '../components/SplitReveal'
 import { GridLines } from '../components/Technical'
-import { DEMO_PASSWORD } from '../data/seed'
-import { wait } from '../lib/wait'
+import { postLoginPath } from '../lib/authRoutes'
 import { useAppStore } from '../store/useAppStore'
 
 export function LoginPage() {
   const user = useAppStore((state) => state.user)
+  const authStatus = useAppStore((state) => state.authStatus)
+  const token = useAppStore((state) => state.token)
   const login = useAppStore((state) => state.login)
   const navigate = useNavigate()
+  const location = useLocation()
+  const from = (location.state as { from?: string } | null)?.from
 
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [remember, setRemember] = useState(false)
   const [error, setError] = useState('')
+  const [fieldErrors, setFieldErrors] = useState<
+    Partial<Record<'username' | 'password', string>>
+  >({})
   const [submitting, setSubmitting] = useState(false)
 
+  if (authStatus === 'loading' && token) {
+    return <LoadingPage />
+  }
+
   if (user) {
-    return (
-      <Navigate to={user.role === 'admin' ? '/admin/templates' : '/templates'} replace />
-    )
+    return <Navigate to={postLoginPath(user.role, from)} replace />
   }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (submitting) return
     setError('')
+    setFieldErrors({})
     if (!username.trim() || !password) {
       setError('Username and password are required.')
       return
     }
     setSubmitting(true)
-    await wait(450)
-    const result = login(username, password, remember)
+    const result = await login(username, password, remember)
+    setSubmitting(false)
     if (!result.ok) {
-      setSubmitting(false)
       setError(result.error ?? 'Sign-in failed. Try again.')
+      if (result.fieldErrors) {
+        setFieldErrors({
+          username: result.fieldErrors.username,
+          password: result.fieldErrors.password,
+        })
+      }
       return
     }
     const nextUser = useAppStore.getState().user
-    navigate(nextUser?.role === 'admin' ? '/admin/templates' : '/templates', {
-      replace: true,
-    })
-  }
-
-  const fillDemo = (name: string) => {
-    setUsername(name)
-    setPassword(DEMO_PASSWORD)
-    setError('')
+    if (!nextUser) return
+    navigate(postLoginPath(nextUser.role, from), { replace: true })
   }
 
   return (
@@ -144,8 +152,28 @@ export function LoginPage() {
                       autoComplete="username"
                       className="input"
                       value={username}
-                      onChange={(event) => setUsername(event.target.value)}
+                      onChange={(event) => {
+                        setUsername(event.target.value)
+                        if (fieldErrors.username) {
+                          setFieldErrors((previous) => ({
+                            ...previous,
+                            username: undefined,
+                          }))
+                        }
+                      }}
+                      aria-invalid={Boolean(fieldErrors.username)}
+                      aria-describedby={
+                        fieldErrors.username ? 'login-username-error' : undefined
+                      }
                     />
+                    {fieldErrors.username && (
+                      <p
+                        id="login-username-error"
+                        className="text-sm font-medium text-danger"
+                      >
+                        {fieldErrors.username}
+                      </p>
+                    )}
                   </div>
 
                   <div className="flex flex-col gap-1.5">
@@ -159,8 +187,28 @@ export function LoginPage() {
                       autoComplete="current-password"
                       className="input"
                       value={password}
-                      onChange={(event) => setPassword(event.target.value)}
+                      onChange={(event) => {
+                        setPassword(event.target.value)
+                        if (fieldErrors.password) {
+                          setFieldErrors((previous) => ({
+                            ...previous,
+                            password: undefined,
+                          }))
+                        }
+                      }}
+                      aria-invalid={Boolean(fieldErrors.password)}
+                      aria-describedby={
+                        fieldErrors.password ? 'login-password-error' : undefined
+                      }
                     />
+                    {fieldErrors.password && (
+                      <p
+                        id="login-password-error"
+                        className="text-sm font-medium text-danger"
+                      >
+                        {fieldErrors.password}
+                      </p>
+                    )}
                   </div>
 
                   <label className="flex min-h-11 cursor-pointer items-center gap-3 border border-border-subtle bg-surface-raised px-3 py-2 text-sm text-ink">
@@ -196,60 +244,6 @@ export function LoginPage() {
             </div>
             </Reveal>
 
-            <Reveal delay={0.12}>
-            <section
-              aria-labelledby="demo-accounts-title"
-              className="mt-5 border-2 border-ink bg-surface-inverse p-4 text-ink-inverse sm:p-6"
-            >
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h2 id="demo-accounts-title" className="mono-label text-ink-inverse-muted">
-                  Demo accounts
-                </h2>
-                <p className="text-sm text-ink-inverse-muted">
-                  Demo password:{' '}
-                  <code className="mono-data text-lg font-semibold text-ink-inverse sm:text-xl">
-                    {DEMO_PASSWORD}
-                  </code>
-                </p>
-              </div>
-              <Stagger className="mt-4 grid gap-2 sm:grid-cols-2">
-                <StaggerItem>
-                <button
-                  type="button"
-                  onClick={() => fillDemo('rani')}
-                  className="btn btn-inverse-outline w-full justify-between px-3"
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <span className="mono-label text-ink-inverse-muted">User</span>
-                    <span
-                      className="h-3 w-px bg-border-inverse"
-                      aria-hidden="true"
-                    />
-                    <span>rani</span>
-                  </span>
-                  <span className="mono-label text-ink-inverse-muted">Fill</span>
-                </button>
-                </StaggerItem>
-                <StaggerItem>
-                <button
-                  type="button"
-                  onClick={() => fillDemo('admin')}
-                  className="btn btn-inverse-outline w-full justify-between px-3"
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <span className="mono-label text-ink-inverse-muted">Admin</span>
-                    <span
-                      className="h-3 w-px bg-border-inverse"
-                      aria-hidden="true"
-                    />
-                    <span>admin</span>
-                  </span>
-                  <span className="mono-label text-ink-inverse-muted">Fill</span>
-                </button>
-                </StaggerItem>
-              </Stagger>
-            </section>
-            </Reveal>
           </section>
         </div>
       </main>
@@ -257,7 +251,7 @@ export function LoginPage() {
       <footer className="relative z-10 border-t-2 border-ink bg-surface">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6 lg:px-8">
           <p className="text-xs text-ink-muted">
-            Prototype data stays in this browser. No connection to a server.
+            Account data is stored on the Kalamora server.
           </p>
           <p className="mono-label text-ink-muted">A pause, turned into a photo.</p>
         </div>
