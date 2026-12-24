@@ -87,20 +87,22 @@ Status: client prototype implemented di `client/`; seluruh route, komponen, stat
 - **Audiens/akses**: Guest; user yang sudah login langsung `Navigate` ke
   `/templates` atau `/admin/templates`.
 - **Urutan konten**: header logo → panel kiri inverse berisi brand, copy
-  singkat, dan metrik → panel kanan form `Sign in` (username, password,
-  `Remember me on this device`, tombol `Sign in`, link ke `/register`) → kartu
-  `Demo accounts` dengan tombol `Fill` untuk `rani` dan `admin` plus password
-  demo.
-- **Aksi utama**: submit login; `Fill` mengisi kredensial demo; link
-  `Create account`.
-- **State**: tombol `Signing in…` + `aria-busy`; error validasi kosong
-  (`Username and password are required.`), error validasi server 400 ditampilkan
-  per field username/password dengan `aria-invalid`/`aria-describedby`, dan
-  error kredensial (`Incorrect username or password.`) via `role="alert"`;
-  sukses redirect sesuai role. Saat bootstrap token (`GET /api/auth/me`)
-  berjalan, `LoadingPage` tampil.
-- **Komponen/motif**: `SplitReveal`, `Reveal`, `GridLines`,`Curtains Iris`
-  saat datang dari landing, tombol pill.
+  singkat, dan metrik → panel kanan form `Sign in` (username, password dengan
+  tombol peek, `Remember me on this device`, tombol `Sign in`, link ke
+  `/register`) → catatan akun/kredensial yang tersedia di halaman.
+- **Aksi utama**: submit login; toggle tampil/sembunyikan password; link
+  `Create account`; `Back to home`.
+- **State**: tombol `Signing in…` + `aria-busy`; field `Password` memakai
+  `PasswordField` dengan tombol show/hide (ikon mata buka/tutup, `aria-label`
+  English `Show password`/`Hide password`, `aria-pressed`, target ≥44px,
+  `type=password`/`text`, `autocomplete="current-password"`); error field
+  `fieldErrors.password` tampil dengan `aria-invalid`/`aria-describedby`;
+  error validasi kosong (`Username and password are required.`), error
+  kredensial (`Incorrect username or password.`) via `role="alert"`; tidak ada
+  password rules di login; sukses redirect sesuai role. Saat bootstrap token
+  (`GET /api/auth/me`) berjalan, `LoadingPage` tampil.
+- **Komponen/motif**: `PasswordField`, `SplitReveal`, `Reveal`, `GridLines`,
+  `Curtains Iris` saat datang dari landing, tombol pill.
 - **Responsif**: 360/390 — panel ditumpuk satu kolom, input dan tombol
   full-width; 768 — tetap satu kolom dengan padding lebih lega; 1280 — grid
   12 kolom dengan panel brand dan form berdampingan.
@@ -114,57 +116,82 @@ Status: client prototype implemented di `client/`; seluruh route, komponen, stat
 - **Tujuan**: Membuat akun user baru lalu langsung masuk ke `/templates`.
 - **Audiens/akses**: Guest; user login diarahkan sesuai role.
 - **Urutan konten**: header logo → panel kiri form `Create account` (username,
-  email, password, daftar live password rules: minimal 8 karakter, maksimal 72
-  byte UTF-8, minimal satu huruf, angka, simbol — spasi bukan simbol —, confirm
-  password, tombol submit) → link `Sign in` → panel
-  kanan inverse `A private shelf for your sessions.` berisi langkah dan grid
-  frame dekoratif. Field `Password` dan `Confirm password` memakai
-  `autocomplete="new-password"` dan masing-masing punya tombol peek/show-hide
-  password (ikon mata buka/tutup, `aria-label` English, `aria-pressed`, target
-  sentuh minimal 44×44, `type="button"` agar tidak submit form).
+  email, password, checklist 4 aturan password: minimal 8 karakter, minimal
+  satu huruf, minimal satu angka, minimal satu simbol non-spasi, confirm
+  password, tombol submit) → link `Sign in` → panel kanan inverse `A private
+  shelf for your sessions.` berisi langkah dan grid frame dekoratif. Field
+  `Password` dan `Confirm password` memakai `autocomplete="new-password"` dan
+  masing-masing punya tombol peek/show-hide password (ikon mata buka/tutup,
+  `aria-label` English, `aria-pressed`, target ≥44px).
 - **Aksi utama**: submit registrasi; tombol submit tetap bisa diklik untuk
-  memunculkan validasi dan hanya nonaktif/`aria-busy` saat submitting; link ke
-  `/login`.
-- **State**: validasi inline per field (username minimal 3 karakter, email
-  valid, password sesuai policy termasuk batas 72 byte, confirm password harus
-  sama dengan password, username sudah dipakai) dan error umum; mismatch menampilkan `Passwords do not match.`
+  memunculkan validasi; link `Sign in` ke `/login`.
+- **State**: validasi inline per field (username minimal 3 karakter, email,
+  password memenuhi `passwordMeetsPolicy` termasuk guard tersembunyi maksimal
+  72 byte UTF-8 yang tetap divalidasi di `passwordChecks` tetapi tidak
+  ditampilkan di checklist UI, konfirmasi harus sama dengan password, username
+  sudah dipakai) dan error umum; mismatch menampilkan `Passwords do not match.`
   di field Confirm password tanpa mengirim request API dan tanpa menghapus input,
   error hilang saat password atau confirm diedit; nilai confirm tidak dikirim ke
-  server; tombol `Creating account…`/`aria-busy`; sukses membuat user role
-  `user` dan redirect ke `/templates`.
-- **Komponen/motif**: `SplitReveal`, `Reveal`, `GridLines`, daftar cek bernomor
-  mono, tombol pill.
+  server; checklist tetap `aria-live`; tombol `Creating account…`/`aria-busy`;
+  sukses membuat user role `user` dan redirect ke `/templates`.
+- **Komponen/motif**: `PasswordField`, `PasswordRules`, `SplitReveal`,
+  `Reveal`, `GridLines`, daftar cek bernomor mono, tombol pill.
 - **Responsif**: 360/390 — satu kolom, field dan tombol full-width; 768 — form
-  nyaman dengan panel aside di bawah; 1280 — grid 12 kolom form + aside
-  berdampingan.
-- **Data**: user baru dibuat lewat `POST /api/auth/register`, auto-login dengan
-  token, lalu diarahkan ke `/templates`; sesi disimpan di `sessionStorage`
-  (tidak dicentang `Remember me`) dan diverifikasi ulang lewat `GET /api/auth/me`
-  saat app dimuat.
+  nyaman dengan panel aside di bawah; 1280 — grid 12 kolom form + aside.
+- **Data**: `POST /api/auth/register`; email diisi; password dikirim ke server
+  tanpa nilai confirm; sukses menyimpan sesi dan mengarahkan ke `/templates`.
 
-### `/templates` — Gallery: Cards
+### `/templates` — Gallery: Carousel
 
-- **Tujuan**: Menampilkan template aktif sebagai dek kartu dan memulai sesi
-  photobooth.
+- **Tujuan**: Menampilkan template aktif sebagai carousel horizontal infinite
+  dengan peek slide sebelum/sesudah, lalu memulai sesi photobooth dari slide
+  aktif.
 - **Audiens/akses**: Login (`RequireAuth`, boleh user maupun admin sebagai
   `User view`); shell `UserLayout`.
-- **Urutan konten**: header sticky + nav `Templates`/`Gallery` → sapaan
-  `Hi, {username}.` + jumlah aktif → dek kartu (`TemplateFrame` aktif di depan,
-  kartu lain bertumpuk/bergeser memakai `circularOffset`, drag/swipe, tombol
-  `Prev`/`Next`, keyboard ArrowLeft/ArrowRight, indikator indeks) → info
-  template aktif (nama, jumlah slot/shot) dan CTA ke
-  `/photobooth/:templateId` → empty state `No active templates yet.` bila tidak
-  ada template aktif.
-- **Aksi utama**: geser/pilih kartu, `Prev`/`Next`, mulai sesi dari template
-  aktif.
+- **Urutan konten**: header sticky + nav `Templates`/`Gallery` → header
+  ringkas `Hi, {username}.` + copy English singkat (`A pause, turned into a
+  photo. Pick a template, then start a photobooth session.`) → carousel
+  full-width mengikuti container utama (`w-full`, sejajar header/navbar) dengan
+  header `Active templates` + jumlah template ringkas → track horizontal: slide
+  aktif di tengah, slide sebelumnya dan
+  sesudahnya tampil sebagian sebagai peek di kiri-kanan (lebih kecil `scale-95`
+  dan redup `opacity-60`, flat tanpa blur/shadow/gradient; untuk 1 template
+  hanya satu slide tanpa tetangga; untuk 2 template kedua sisi peek
+  menampilkan template lainnya) → tombol `Previous template`/`Next template`
+  (ikon + teks desktop, `aria-label` English, target ≥44px, selalu aktif saat
+  `count > 1`) → panel detail di bawah gambar mengikuti slide aktif: nama
+  template, meta `{slotCount} slots · {shotCount} shots`, dan CTA
+  `Start photobooth` ke `/photobooth/:id` (full-width mobile, sejajar kanan
+  desktop); panel detail juga full-width sejajar container → empty state
+  `No active templates yet.` bila tidak ada template.
+- **Aksi utama**: swipe/drag horizontal untuk pindah slide; slide loop
+  infinite (next dari terakhir kembali ke pertama, prev dari pertama kembali
+  ke terakhir) lewat tombol prev/next, drag mouse, swipe touch native
+  scroll-snap, dan keyboard `ArrowLeft`/`ArrowRight` saat fokus di track.
+  Track memakai `role="region"`, `aria-roledescription="carousel"`, label
+  English, `tabIndex=0`, dan 5 salinan loop untuk transisi mulus; posisi
+  dinormalisasi diam-diam setelah scroll selesai sehingga tidak ada lompatan
+  visual maupun race saat klik beruntun. Slide nonaktif `aria-hidden` dan tidak
+  memiliki elemen fokusable; tidak ada indicator bernomor/dot maupun counter
+  `01 / 02`.
 - **State**: `BrandLoader`; error API Inggris + `Retry`; empty state
-  `No active templates yet.`; loading lazy route `LoadingPage`.
-- **Komponen/motif**: deck motion dengan drag, `TemplateFrame` ratio-safe
-  `frameAspect 4/5` sehingga portrait/landscape/square tetap rapi, `SplitReveal`,
-  `GridLines`, `BrandLogo`.
-- **Responsif**: 360/390 — dek satu kartu di tengah, kontrol Prev/Next dan CTA
-  full-width, info di bawah kartu; 768 — kartu lebih besar, kontrol tetap satu
-  baris; 1280 — area dek dan informasi berdampingan dalam grid lebar.
+  `No active templates yet.`; transisi panel detail memakai `AnimatePresence`
+  fade/slide; `prefers-reduced-motion` mematikan durasi animasi dan memakai
+  scroll `auto`. Drag mouse mematikan native image drag (`draggable=false` dan
+  `onDragStart` preventDefault), memakai pointer capture, menonaktifkan snap
+  sementara agar `scrollLeft` benar-benar bergerak, lalu snap kembali ke slide
+  target; CTA berada di luar track sehingga drag tidak memicu klik.
+- **Komponen/motif**: track horizontal native scroll-snap dengan padding
+  center + clone loop, pointer drag mouse, `motion` untuk transisi detail,
+  `TemplateFrame` ratio-safe `frameAspect 4/5` `object-contain`,
+  `SplitReveal`, `GridLines`, `BrandLogo`; scrollbar track disembunyikan tanpa
+  overflow horizontal halaman.
+- **Responsif**: 360/390 — header dipadatkan, slide aktif ±200–220px dengan
+  peek ±45–55px di kedua sisi, tombol 44px, detail + CTA full-width; target CTA
+  bottom < 800 pada 360×800; 768 — slide lebih besar dengan peek; 1280×900 —
+  carousel dan panel detail full-width mengikuti container utama (±1104px di
+  dalam `max-w-6xl px-6`), slide aktif ±320px di tengah dengan peek tetangga
+  jelas di kiri/kanan, CTA bottom < 900 tanpa scroll halaman.
 - **Data API**: `GET /api/templates` (template aktif) lewat React Query
   `templates.active`; gambar template memakai `imageUrl` server.
 
@@ -192,33 +219,37 @@ Status: client prototype implemented di `client/`; seluruh route, komponen, stat
 - **Audiens/akses**: Login; shell `UserLayout`; hanya foto milik user login dari
   API (`GET /api/photos`, belum expired).
 - **Urutan konten**: header sticky + nav → header `Gallery` dengan jumlah foto
-  dari `meta.total` dan copy 30 hari → grid kartu foto (kartu **hanya preview
-  clickable**, tanpa metadata/tombol di kartu; frame fixed-aspect 4/5 dengan
-  `<img>` `object-contain` memakai `imageUrl` server) → empty state `Your
-  gallery is empty.` dengan CTA `Pick a template` ke `/templates` dan grid
-  frame dekoratif.
-- **Aksi utama**: klik kartu membuka modal detail shared-layout (`layoutId`
-  `gallery-photo-{id}`), berisi preview foto `object-contain` dari `imageUrl`,
-  judul template, detail `Saved` (`createdAt`) dan `Storage` (`expiresAt`),
-  tombol `Close` (ikon X), `Download` (`downloadUrl` ImageKit divalidasi
-  `safeDownloadUrl` lalu di-fetch tanpa Authorization → blob → object URL +
-  anchor `download` bernama `fileName` server/fallback `kalamora-photo.jpg`,
-  tanpa tab baru, state `Preparing…` + `aria-busy`, anti double click, toast
-  sukses/gagal English), dan `Delete` yang membuka `ConfirmDialog` konfirmasi permanen
-  (`Delete permanently` / `Deleting…` / `Cancel`) lalu memanggil
-  `DELETE /api/photos/:id`. Modal menangani focus trap, restore focus, Escape,
-  backdrop click, dan scroll lock; aksi terkunci saat dialog hapus terbuka.
+  dari `meta.total` dan copy 30 hari → komponen bersama `PhotoGallery`: grid
+  kartu foto (kartu **hanya preview clickable**, tanpa metadata/tombol di kartu;
+  frame fixed-aspect 4/5 dengan `<img>` `object-contain` memakai `imageUrl`
+  server) → empty state `Your gallery is empty.` dengan CTA `Pick a template`
+  ke `/templates` dan grid frame dekoratif.
+- **Aksi utama**: klik kartu membuka `DetailModal` shared-layout (`layoutId`
+  `gallery-photo-{id}`) z-70 di bawah `ConfirmDialog` z-80. Modal desktop `lg`
+  (≥1024px) dua kolom: gambar besar `object-contain` di kiri dengan tinggi
+  dibatasi viewport (`max-h-[calc(100dvh-5rem)]`) dan kolom kanan detail
+  (`templateName`, `Saved` dari `createdAt`, `Storage` dari `expiresAt`) plus
+  tombol `Close` di header serta action bar `Delete`/`Download` tetap
+  terlihat; panel kanan scroll internal bila sempit. Mobile/tablet <lg satu
+  kolom: gambar di atas `max-h-[55dvh]`, detail di bawah, action bar
+  `Delete`/`Download` dua kolom full-width, close accessible, scroll hanya di
+  dalam modal. Modal menangani focus trap Tab/Shift+Tab, restore fokus ke
+  pemicu, Escape/backdrop close (kecuali saat dialog hapus aktif), scroll lock
+  body, `aria-modal`/`aria-labelledby`/`aria-describedby`, dan reduced-motion.
+  `Download` memakai blob `downloadUrl` ImageKit (toast English
+  sukses/gagal); `Delete` membuka `ConfirmDialog` permanen di atas modal; saat
+  busy modal terkunci, sukses menutup modal + toast.
 - **State**: `BrandLoader` saat memuat; error Inggris + `Retry`; empty state di
-  atas; hapus sukses menutup modal + menginvalidasi `photos.own` dan
-  `admin.photos`; 404 menutup modal, refetch, dan toast jelas; error lain tetap
-  di dialog (bisa `Retry`) plus toast; lazy route fallback `LoadingPage`.
-- **Komponen/motif**: shared layout `motion` + `AnimatePresence`, `Stagger`,
-  `SplitReveal`, `GridLines`, `ConfirmDialog` z-80 di atas modal z-70,
-  frame fixed-aspect `object-contain`.
-- **Responsif**: 360/390 — grid 1 kolom, modal satu kolom dengan preview
-  `min(100%, 56dvh)` dan tombol `Delete`/`Download` 2 kolom di bawah preview;
-  768 — grid 2 kolom, modal lebih lebar; 1280 — grid 3 kolom, modal `max-w-3xl`
-  terpusat.
+  atas; hapus sukses menginvalidasi `queryKeys.photos.own` dan
+  `queryKeys.admin.photos`; 404 menutup modal, refetch, dan toast jelas; error
+  lain tetap di dialog (bisa `Retry`) plus toast; lazy route fallback
+  `LoadingPage`.
+- **Komponen/motif**: komponen bersama `PhotoGallery` + `DetailModal`, shared
+  layout `motion`, `Stagger`, `SplitReveal`, `GridLines`, `ConfirmDialog` z-80
+  di atas modal z-70, border 2px tegas tanpa shadow/blur/gradient.
+- **Responsif**: 360/390/768 — grid 1 kolom lalu 2 kolom, modal stacked satu
+  kolom tanpa overflow horizontal; 1280 — grid 3 kolom, modal dua kolom
+  dengan gambar dan action bar terlihat tanpa scroll halaman.
 - **Data API**: `GET /api/photos?page=&limit=100` dengan loop aman semua
   halaman; image/download dari ImageKit; hapus lewat `DELETE /api/photos/:id`
   (`204`); tidak ada SVG mock atau foto di store.
@@ -233,24 +264,37 @@ Status: client prototype implemented di `client/`; seluruh route, komponen, stat
 
 ### `/admin/templates` — Daftar template
 
-- **Tujuan**: Mengelola semua template aktif/nonaktif.
+- **Tujuan**: Mengelola semua template aktif/nonaktif dengan tampilan gallery
+  ringkas (tidak scroll jauh).
 - **Audiens/akses**: Admin; shell `AdminLayout`.
 - **Urutan konten**: header sticky dengan tick strip + badge `Admin` → judul
-  `Templates` + copy pengelolaan + tombol `Add template` → ringkasan 3 kolom
-  (Total, Active, Inactive) → grid kartu fixed-aspect 4/5 dengan preview
-  `TemplateFrame` `object-contain`/ratio-safe → metadata nama, `Slots`, `Shots`,
-  `Size`, badge `Active`/`Inactive` → aksi kartu `Edit`, `Try`, `Delete`.
-- **Aksi utama**: `Add template` ke `/admin/templates/new`; `Edit` ke
-  `/admin/templates/:id/edit`; `Try` ke `/photobooth/:id`; `Delete` membuka
-  `ConfirmDialog` permanen (foto galeri tetap memakai snapshot).
+  `Templates` + copy pengelolaan + tombol `Add template` → ringkasan compact
+  satu baris mono (Total, Active, Inactive) → daftar `All templates` dengan
+  hitungan hasil (`xx of yy templates`) → toolbar search input nama
+  (case-insensitive) + filter status pill `All`/`Active`/`Inactive`
+  (`aria-pressed`) → grid kartu compact 2 kolom mobile, 3 kolom sm, 4 kolom
+  xl: frame fixed-aspect `4/5` `TemplateFrame` `object-contain`, badge status
+  Active/Inactive di preview, nama singkat truncate (`title` berisi nama
+  penuh) → empty state.
+- **Aksi utama**: `Add template` ke `/admin/templates/new`; klik kartu membuka
+  `DetailModal` shared (desktop `lg` dua kolom: preview kiri `object-contain`
+  dengan tinggi dibatasi viewport, detail + aksi kanan; mobile stacked satu
+  kolom, scroll di dalam modal). Detail berisi nama, status, jumlah `Slots`,
+  `Shots`, `Updated` (`updatedAt`), tombol `Edit` ke
+  `/admin/templates/:id/edit`, `Try` ke `/photobooth/:id`, dan `Delete` yang
+  membuka `ConfirmDialog` permanen di atas modal; saat busy modal terkunci,
+  batal kembali ke modal, sukses menutup modal + toast + menginvalidasi
+  `admin.templates`, `templates.active`, dan `admin.photos`; error delete
+  tampil English di ConfirmDialog.
 - **State**: empty state `No templates yet.` dengan grid frame dan CTA `Create
-  first template`; loading lazy route; busy delete di dialog; error API Inggris
-  + `Retry`.
-- **Komponen/motif**: `SplitReveal`, `Reveal`/`Stagger`, `GridLines`,
-  `TemplateFrame`, status badge, `ConfirmDialog`.
-- **Responsif**: 360/390 — ringkasan 3 kolom tetap ringkas, kartu 1 kolom, aksi
-  `Edit`/`Try` sejajar dan `Delete` satu baris penuh; 768 — kartu 2 kolom;
-  1280 — kartu 3 kolom.
+  first template`; empty hasil filter `No matching templates.` dengan tombol
+  `Clear filters`; loading lazy route; busy delete di dialog; error API Inggris
+  + `Retry`; loading `BrandLoader`.
+- **Komponen/motif**: `DetailModal`, `ConfirmDialog`, `TemplateFrame`,
+  `SplitReveal`, `Reveal`/`Stagger`, `GridLines`, status badge, toolbar search
+  dan filter pill aksesibel.
+- **Responsif**: 360/390 — kartu 2 kolom compact, filter wrap; 768 — kartu 3
+  kolom; 1280 — kartu 4 kolom; modal desktop dua kolom.
 - **Data API**: `GET /api/admin/templates` lewat React Query; gambar memakai
   `imageUrl` server; delete lewat `DELETE /api/admin/templates/:id`.
 
@@ -323,20 +367,34 @@ Status: client prototype implemented di `client/`; seluruh route, komponen, stat
 
 ### `/admin/photos` — Galeri pribadi admin
 
-- **Tujuan**: Menampilkan hanya foto milik admin yang sedang login.
+- **Tujuan**: Menampilkan hanya foto milik admin yang sedang login, dengan
+  skema yang sama seperti `/gallery`.
 - **Audiens/akses**: Admin; shell `AdminLayout`; hanya foto milik admin yang
   login dari API.
-- **Urutan konten**: judul `My gallery` + copy 30 hari dan tanpa aksi delete → grid `AdminPhotoCard` fixed-aspect → empty state `No saved photos yet.` dengan ikon `slot-frame.svg` dan CTA `Try a template` ke `/admin/templates`.
-- **Aksi utama**: meninjau kartu foto, link owner ke `/admin/users/:username`;
-  tidak ada aksi hapus di halaman ini.
-- **State**: `BrandLoader`; error Inggris + `Retry`; empty state dengan CTA.
-- **Komponen/motif**: `SplitReveal`, `Reveal`/`Stagger`, `GridLines`,
-  `AdminPhotoCard` fixed-aspect `object-contain`.
-- **Responsif**: 360/390 — kartu 1 kolom; 768 — kartu 2 kolom; 1280 — kartu
-  3 kolom.
+- **Urutan konten**: judul `My gallery` + copy 30 hari + jumlah foto →
+  komponen bersama `PhotoGallery`: grid kartu preview clickable fixed-aspect
+  `4/5` `object-contain` → empty state `No saved photos yet.` dengan ikon
+  `slot-frame.svg` dan CTA `Try a template` ke `/admin/templates`.
+- **Aksi utama**: klik kartu membuka `DetailModal` shared (desktop `lg` dua
+  kolom kiri preview / kanan detail `templateName`, `Saved`, `Storage` + action
+  bar; mobile/tablet stacked satu kolom dengan preview `max-h-[55dvh]` dan
+  tombol `Delete`/`Download` dua kolom full-width); `Close` accessible, focus
+  trap/restore, Escape/backdrop, scroll lock, reduced-motion, shared layout
+  `layoutId` `admin-photo-{id}`; `Download` blob; `Delete` lewat
+  `ConfirmDialog` permanen z-80 di atas modal z-70.
+- **State**: `BrandLoader`; error Inggris + `Retry`; empty state dengan CTA;
+  hapus sukses menutup modal + menginvalidasi `queryKeys.photos.own` dan
+  `queryKeys.admin.photos`; 404 menutup modal + refetch + toast; error lain di
+  dialog.
+- **Komponen/motif**: `PhotoGallery` + `DetailModal` shared, `SplitReveal`,
+  `Reveal`/`Stagger`, `GridLines`, `ConfirmDialog`; `AdminPhotoCard` tetap
+  dipakai di `/admin/users/:username`, bukan di halaman ini.
+- **Responsif**: 360/390/768 — grid 1/2 kolom, modal stacked tanpa overflow;
+  1280 — grid 3 kolom, modal dua kolom.
 - **Data API**: `GET /api/photos?page=&limit=100` dengan loop aman semua
-  halaman; owner memakai sesi admin yang login; gambar `imageUrl` server dan
-  jumlah footer memakai `meta.total`.
+  halaman; owner memakai sesi admin yang login; gambar `imageUrl` server,
+  download `downloadUrl` ImageKit, hapus `DELETE /api/photos/:id`, dan jumlah
+  footer memakai `meta.total`.
 
 ### `*` — 404
 
