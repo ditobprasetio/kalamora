@@ -5,19 +5,70 @@ lalu melihat dan mengunduh hasilnya di galeri. Admin mengelola template dan
 melihat foto user. Repo ini monorepo berisi client, server API, dan dokumen
 produk.
 
-Status saat ini:
+Status saat ini: produksi sudah live.
 
-- `server/` — API MVP (Express 5 + PostgreSQL/Sequelize + ImageKit) berjalan
-  dan teruji: auth real, templates admin/user, upload/ganti/hapus gambar ke
+- Client (Vercel): `https://kalamora.vercel.app/`
+- API server (Render Free): `https://kalamora.onrender.com` (health `GET /health`)
+- `server/` — API (Express 5 + PostgreSQL/Sequelize + ImageKit) berjalan dan
+  teruji: auth real, templates admin/user, upload/ganti/hapus gambar ke
   ImageKit, upload foto user, galeri retensi 30 hari, hapus foto + antrean
   hapus ImageKit, serta halaman admin users/photos.
-- `client/` — React 19 + Vite + TypeScript + Tailwind 4 sudah terintegrasi ke
-  API lokal: auth real, template admin/user dengan upload ImageKit, photobooth
-  kamera asli + komposisi canvas + upload `POST /api/photos`, galeri 30 hari
-  real, dan halaman admin.
-- Integrasi lokal sudah terverifikasi end-to-end. Deploy produksi belum
-  dikerjakan. Detail kontrak ada di `docs/specs/client-api-integration.md` dan
+- `client/` — React 19 + Vite + TypeScript + Tailwind 4 terintegrasi ke API:
+  auth real, template admin/user dengan upload ImageKit, photobooth kamera asli
+  + crop/adjust + komposisi canvas + upload JPEG idempotent (`clientRequestId`),
+  galeri 30 hari dengan download blob/delete, halaman admin users/photos,
+  OG/metadata, dan page map.
+- Detail kontrak ada di `docs/specs/client-api-integration.md` dan
   `docs/specs/server-core.md`.
+
+## Produksi
+
+Arsitektur:
+
+- **Client** — Vercel, `https://kalamora.vercel.app/`, env
+  `VITE_API_URL=https://kalamora.onrender.com`.
+- **API server** — Render Free, `https://kalamora.onrender.com`, health check
+  `GET /health`. Render free tidur saat idle; request pertama bisa lambat
+  30–60 detik (cold start).
+- **Database** — Neon PostgreSQL; production memakai SSL verified via
+  `DATABASE_URL`.
+- **Storage** — ImageKit, folder production `/kalamora-prod/templates_photos`
+  dan `/kalamora-prod/user_photos`.
+
+Env server produksi (placeholder; nilai asli hanya di dashboard Render):
+
+```env
+NODE_ENV=production
+DATABASE_URL=postgresql://USER:PASS@HOST/DB?sslmode=require
+CORS_ORIGIN=https://kalamora.vercel.app
+JWT_SECRET=isi-secret-minimal-32-karakter
+JWT_EXPIRES_IN=7d
+IMAGEKIT_URL_ENDPOINT=https://ik.imagekit.io/your_id
+IMAGEKIT_PUBLIC_KEY=your_public_key
+IMAGEKIT_PRIVATE_KEY=your_private_key
+IMAGEKIT_TEMPLATE_FOLDER=/kalamora-prod/templates_photos
+IMAGEKIT_PHOTO_FOLDER=/kalamora-prod/user_photos
+ADMIN_USERNAME=admin
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=isi-password-admin-kuat
+```
+
+- `CORS_ORIGIN` wajib origin HTTPS Vercel, bukan localhost.
+- `JWT_SECRET` minimal 32 karakter.
+- `ADMIN_*` hanya dipakai seeder; env Render tidak otomatis membuat user admin.
+
+Migrasi dan seed admin ke Neon (jalankan dari `server/`; keduanya idempotent):
+
+```bash
+NODE_ENV=production DATABASE_URL='postgresql://USER:PASS@HOST/DB?sslmode=require' \
+  npm run db:migrate -- --env production
+NODE_ENV=production DATABASE_URL='postgresql://USER:PASS@HOST/DB?sslmode=require' \
+  npm run db:seed:admin -- --env production
+```
+
+Catatan Render Auto-Deploy: repo belum punya GitHub Actions CI, jadi opsi
+`After CI Checks Pass` tidak memicu deploy; gunakan `On Commit` atau tambahkan
+CI dulu.
 
 ## Struktur repo
 
