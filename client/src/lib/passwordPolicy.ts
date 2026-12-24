@@ -31,7 +31,6 @@ export const PASSWORD_RULES: Array<{
   label: string
 }> = [
   { key: 'length', label: 'At least 8 characters' },
-  { key: 'bytes', label: 'At most 72 bytes (UTF-8)' },
   { key: 'letter', label: 'At least one letter' },
   { key: 'number', label: 'At least one number' },
   { key: 'symbol', label: 'At least one symbol' },

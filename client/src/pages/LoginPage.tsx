@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { BrandLogo } from '../components/BrandLogo'
 import { LoadingPage } from '../components/BrandLoader'
+import { PasswordField } from '../components/PasswordField'
 import { Reveal } from '../components/Motion'
 import { SplitReveal } from '../components/SplitReveal'
 import { GridLines } from '../components/Technical'
@@ -19,6 +20,7 @@ export function LoginPage() {
 
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [remember, setRemember] = useState(false)
   const [error, setError] = useState('')
   const [fieldErrors, setFieldErrors] = useState<
@@ -176,40 +178,25 @@ export function LoginPage() {
                     )}
                   </div>
 
-                  <div className="flex flex-col gap-1.5">
-                    <label htmlFor="login-password" className="label">
-                      Password
-                    </label>
-                    <input
-                      id="login-password"
-                      name="password"
-                      type="password"
-                      autoComplete="current-password"
-                      className="input"
-                      value={password}
-                      onChange={(event) => {
-                        setPassword(event.target.value)
-                        if (fieldErrors.password) {
-                          setFieldErrors((previous) => ({
-                            ...previous,
-                            password: undefined,
-                          }))
-                        }
-                      }}
-                      aria-invalid={Boolean(fieldErrors.password)}
-                      aria-describedby={
-                        fieldErrors.password ? 'login-password-error' : undefined
+                  <PasswordField
+                    id="login-password"
+                    name="password"
+                    label="Password"
+                    value={password}
+                    onChange={(value) => {
+                      setPassword(value)
+                      if (fieldErrors.password) {
+                        setFieldErrors((previous) => ({
+                          ...previous,
+                          password: undefined,
+                        }))
                       }
-                    />
-                    {fieldErrors.password && (
-                      <p
-                        id="login-password-error"
-                        className="text-sm font-medium text-danger"
-                      >
-                        {fieldErrors.password}
-                      </p>
-                    )}
-                  </div>
+                    }}
+                    show={showPassword}
+                    onToggleShow={() => setShowPassword((current) => !current)}
+                    autoComplete="current-password"
+                    error={fieldErrors.password}
+                  />
 
                   <label className="flex min-h-11 cursor-pointer items-center gap-3 border border-border-subtle bg-surface-raised px-3 py-2 text-sm text-ink">
                     <input
