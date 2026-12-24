@@ -1,16 +1,18 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toTemplateError } from '../../api/errors'
 import { adminTemplatesApi } from '../../api/templates'
 import { BrandLoader } from '../../components/BrandLoader'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { DetailModal } from '../../components/DetailModal'
 import { Icon } from '../../components/Icon'
 import { Reveal, Stagger, StaggerLi } from '../../components/Motion'
 import { SplitReveal } from '../../components/SplitReveal'
 import { TemplateFrame } from '../../components/TemplateArt'
 import { GridLines } from '../../components/Technical'
 import type { Template } from '../../data/types'
+import { formatDate } from '../../lib/format'
 import { queryKeys } from '../../lib/queryClient'
 import { shotsForSlots } from '../../lib/slots'
 import {
@@ -18,6 +20,14 @@ import {
   invalidateTemplateQueries,
 } from '../../lib/templateQueries'
 import { useAppStore } from '../../store/useAppStore'
+
+type StatusFilter = 'all' | 'active' | 'inactive'
+
+const STATUS_FILTERS: Array<{ value: StatusFilter; label: string }> = [
+  { value: 'all', label: 'All' },
+  { value: 'active', label: 'Active' },
+  { value: 'inactive', label: 'Inactive' },
+]
 
 export function AdminTemplatesPage() {
   const showToast = useAppStore((state) => state.showToast)
@@ -27,13 +37,20 @@ export function AdminTemplatesPage() {
     queryFn: fetchAdminTemplates,
   })
   const templates = templatesQuery.data ?? []
+  const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
+  const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null)
+  const [modalOpen, setModalOpen] = useState(false)
   const [pendingDelete, setPendingDelete] = useState<Template | null>(null)
   const [deleteError, setDeleteError] = useState('')
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+
   const deleteMutation = useMutation({
     mutationFn: (id: number) => adminTemplatesApi.delete(id),
     onSuccess: async () => {
       await invalidateTemplateQueries(queryClient, { photos: true })
       setPendingDelete(null)
+      setModalOpen(false)
       showToast('Template deleted.')
     },
     onError: (error) => {
@@ -41,12 +58,11 @@ export function AdminTemplatesPage() {
     },
   })
 
-  const deleteTemplate = deleteMutation.mutate
   const deleting = deleteMutation.isPending
   const confirmDelete = () => {
     if (!pendingDelete || deleting) return
     setDeleteError('')
-    deleteTemplate(pendingDelete.id)
+    deleteMutation.mutate(pendingDelete.id)
   }
   const cancelDelete = () => {
     if (deleting) return
@@ -58,8 +74,30 @@ export function AdminTemplatesPage() {
     setPendingDelete(template)
   }
 
+  const openTemplate = (template: Template) => {
+    setSelectedTemplate(template)
+    setModalOpen(true)
+  }
+  const closeTemplate = () => {
+    if (pendingDelete) return
+    setModalOpen(false)
+  }
+
   const activeCount = templates.filter((template) => template.isActive).length
   const inactiveCount = templates.length - activeCount
+  const normalizedSearch = search.trim().toLowerCase()
+  const filteredTemplates = templates.filter((template) => {
+    const matchesSearch =
+      !normalizedSearch || template.name.toLowerCase().includes(normalizedSearch)
+    const matchesStatus =
+      statusFilter === 'all' ||
+      (statusFilter === 'active' ? template.isActive : !template.isActive)
+    return matchesSearch && matchesStatus
+  })
+  const clearFilters = () => {
+    setSearch('')
+    setStatusFilter('all')
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -86,36 +124,38 @@ export function AdminTemplatesPage() {
             Add template
           </Link>
         </Reveal>
+        <Reveal
+          delay={0.04}
+          className="relative mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-border-subtle pt-3 text-xs"
+        >
+          <dl className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <div className="flex items-baseline gap-2">
+              <dt className="mono-label text-ink-muted">Total</dt>
+              <dd className="mono-data font-semibold text-ink">
+                {templatesQuery.data
+                  ? templates.length.toString().padStart(2, '0')
+                  : '--'}
+              </dd>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <dt className="mono-label text-ink-muted">Active</dt>
+              <dd className="mono-data font-semibold text-ink">
+                {templatesQuery.data
+                  ? activeCount.toString().padStart(2, '0')
+                  : '--'}
+              </dd>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <dt className="mono-label text-ink-muted">Inactive</dt>
+              <dd className="mono-data font-semibold text-ink-muted">
+                {templatesQuery.data
+                  ? inactiveCount.toString().padStart(2, '0')
+                  : '--'}
+              </dd>
+            </div>
+          </dl>
+        </Reveal>
       </section>
-
-      <Reveal delay={0.04}>
-      <dl className="grid grid-cols-3 border-2 border-ink bg-surface">
-        <div className="border-r-2 border-ink p-3 sm:p-4">
-          <dt className="mono-label text-ink-muted">Total</dt>
-          <dd className="mt-1 font-mono text-3xl font-semibold leading-none sm:text-4xl">
-            {templatesQuery.data
-              ? templates.length.toString().padStart(2, '0')
-              : '--'}
-          </dd>
-        </div>
-        <div className="border-r-2 border-ink bg-ink p-3 sm:p-4">
-          <dt className="mono-label text-ink-inverse-muted">Active</dt>
-          <dd className="mt-1 font-mono text-3xl font-semibold leading-none text-ink-inverse sm:text-4xl">
-            {templatesQuery.data
-              ? activeCount.toString().padStart(2, '0')
-              : '--'}
-          </dd>
-        </div>
-        <div className="p-3 sm:p-4">
-          <dt className="mono-label text-ink-muted">Inactive</dt>
-          <dd className="mt-1 font-mono text-3xl font-semibold leading-none text-ink-muted sm:text-4xl">
-            {templatesQuery.data
-              ? inactiveCount.toString().padStart(2, '0')
-              : '--'}
-          </dd>
-        </div>
-      </dl>
-      </Reveal>
 
       {templatesQuery.isPending ? (
         <section
@@ -185,118 +225,261 @@ export function AdminTemplatesPage() {
           </Reveal>
         </section>
       ) : (
-        <section aria-labelledby="admin-template-list-title">
-          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-border-subtle pb-2">
+        <section aria-labelledby="admin-template-list-title" className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border-subtle pb-2">
             <h2 id="admin-template-list-title" className="text-lg font-semibold">
               All templates
             </h2>
-            <p className="mono-data text-sm text-ink-muted">
-              {templatesQuery.data
-              ? templates.length.toString().padStart(2, '0')
-              : '--'}{' '}
-              {templates.length === 1 ? 'template' : 'templates'} in library
+            <p
+              aria-live="polite"
+              className="mono-data text-sm text-ink-muted"
+            >
+              {filteredTemplates.length.toString().padStart(2, '0')} of{' '}
+              {templates.length.toString().padStart(2, '0')}{' '}
+              {templates.length === 1 ? 'template' : 'templates'}
             </p>
           </div>
-          <Stagger>
-          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {templates.map((template, index) => {
-              const slotCount = template.slots.length
-              const shotCount = shotsForSlots(slotCount)
-              return (
-                <StaggerLi
-                  key={template.id}
-                  className="flex min-w-0 flex-col border-2 border-ink bg-surface"
+
+          <div className="flex flex-col gap-3 border-2 border-ink bg-surface p-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+            <div className="w-full min-w-0 sm:max-w-xs">
+              <label
+                htmlFor="admin-template-search"
+                className="mono-label text-ink-muted"
+              >
+                Search templates
+              </label>
+              <input
+                id="admin-template-search"
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search by name"
+                className="input mt-1"
+              />
+            </div>
+            <div
+              role="group"
+              aria-label="Filter templates by status"
+              className="flex flex-wrap gap-2"
+            >
+              {STATUS_FILTERS.map((option) => {
+                const pressed = statusFilter === option.value
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    aria-pressed={pressed}
+                    onClick={() => setStatusFilter(option.value)}
+                    className={`btn min-h-11 px-3 text-xs ${
+                      pressed
+                        ? 'border-ink bg-ink text-ink-inverse hover:bg-ink'
+                        : 'btn-secondary'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          {filteredTemplates.length === 0 ? (
+            <div className="relative isolate overflow-hidden border-2 border-dashed border-ink bg-surface-raised p-6 sm:p-8">
+              <GridLines className="text-border-subtle" />
+              <div className="relative flex flex-col items-start gap-3">
+                <h3 className="text-xl font-semibold">No matching templates.</h3>
+                <p className="max-w-md text-sm leading-6 text-ink-muted">
+                  Try a different search term or show all statuses.
+                </p>
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="btn btn-secondary min-h-11 w-full sm:w-auto"
                 >
-                  <div className="flex items-center justify-between gap-2 border-b-2 border-ink bg-surface-raised px-3 py-2">
-                    <span className="mono-data text-xs font-semibold text-ink">
-                      Template {String(index + 1).padStart(2, '0')}
-                    </span>
+                  Clear filters
+                </button>
+              </div>
+            </div>
+          ) : (
+            <Stagger>
+              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+                {filteredTemplates.map((template) => (
+                  <StaggerLi key={template.id} className="min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => openTemplate(template)}
+                      aria-label={`Open ${template.name} template`}
+                      className="group block w-full min-w-0 border-2 border-ink bg-surface p-1.5 text-left transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                    >
+                      <div className="relative">
+                        <TemplateFrame
+                          image={template.imageUrl}
+                          width={template.width}
+                          height={template.height}
+                          slots={template.slots}
+                          framed={false}
+                          frameAspect={4 / 5}
+                          frameClassName="border border-border-subtle"
+                        />
+                        <span
+                          className={`absolute right-1.5 top-1.5 inline-flex items-center gap-1 border bg-surface px-1.5 py-0.5 text-[11px] font-medium ${
+                            template.isActive
+                              ? 'border-success text-success'
+                              : 'border-ink-muted text-ink-muted'
+                          }`}
+                        >
+                          <span
+                            className={`inline-block size-1.5 ${
+                              template.isActive
+                                ? 'bg-success'
+                                : 'border border-ink-muted'
+                            }`}
+                            aria-hidden="true"
+                          />
+                          {template.isActive ? 'Active' : 'Inactive'}
+                        </span>
+                      </div>
+                      <p
+                        title={template.name}
+                        className="truncate px-1 pb-1 pt-2 text-sm font-semibold leading-snug text-ink"
+                      >
+                        {template.name}
+                      </p>
+                    </button>
+                  </StaggerLi>
+                ))}
+              </ul>
+            </Stagger>
+          )}
+        </section>
+      )}
+
+      {selectedTemplate && (
+        <DetailModal
+          open={modalOpen}
+          onClose={closeTemplate}
+          locked={Boolean(pendingDelete)}
+          initialFocusRef={closeButtonRef}
+          labelledBy="template-detail-title"
+          describedBy="template-detail-meta"
+        >
+          <div className="flex shrink-0 items-center justify-center bg-surface-raised p-3 sm:p-4 lg:min-h-0 lg:flex-1">
+            <div className="w-full max-w-[min(100%,44dvh)] lg:max-w-[min(100%,calc(80dvh_-_4rem))]">
+              <TemplateFrame
+                image={selectedTemplate.imageUrl}
+                width={selectedTemplate.width}
+                height={selectedTemplate.height}
+                slots={selectedTemplate.slots}
+                framed={false}
+                frameAspect={4 / 5}
+                frameClassName="border border-border-subtle"
+              />
+            </div>
+          </div>
+
+          <div className="flex w-full shrink-0 flex-col border-t-2 border-ink bg-surface lg:min-h-0 lg:w-80 lg:shrink lg:overflow-hidden lg:border-l-2 lg:border-t-0 xl:w-96">
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b-2 border-ink px-4 py-2.5">
+              <p className="mono-label text-ink-muted">Template details</p>
+              <button
+                ref={closeButtonRef}
+                type="button"
+                onClick={closeTemplate}
+                disabled={Boolean(pendingDelete)}
+                aria-label="Close template preview"
+                className="-mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-muted hover:text-ink disabled:opacity-50"
+              >
+                <Icon name="close" className="size-5" />
+              </button>
+            </div>
+
+            <div
+              className="p-4 sm:p-5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto"
+              data-lenis-prevent
+            >
+              <h2
+                id="template-detail-title"
+                className="min-w-0 break-words text-lg font-semibold leading-snug sm:text-xl"
+              >
+                {selectedTemplate.name}
+              </h2>
+              <dl
+                id="template-detail-meta"
+                className="mt-3 grid grid-cols-2 gap-3 border-t border-border-subtle pt-3 text-xs"
+              >
+                <div>
+                  <dt className="text-ink-muted">Status</dt>
+                  <dd className="mt-1">
                     <span
                       className={`inline-flex items-center gap-1.5 border px-1.5 py-0.5 text-xs font-medium ${
-                        template.isActive
+                        selectedTemplate.isActive
                           ? 'border-success bg-surface text-success'
                           : 'border-border bg-surface text-ink-muted'
                       }`}
                     >
                       <span
                         className={`inline-block size-2 ${
-                          template.isActive
+                          selectedTemplate.isActive
                             ? 'bg-success'
                             : 'border border-ink-muted'
                         }`}
                         aria-hidden="true"
                       />
-                      {template.isActive ? 'Active' : 'Inactive'}
+                      {selectedTemplate.isActive ? 'Active' : 'Inactive'}
                     </span>
-                  </div>
-                  <div className="bg-surface p-2">
-                    <div className="border-2 border-ink bg-surface-raised p-1.5">
-                      <TemplateFrame
-                        image={template.imageUrl}
-                        width={template.width}
-                        height={template.height}
-                        slots={template.slots}
-                        framed={false}
-                        frameAspect={4 / 5}
-                        frameClassName="border border-border-subtle"
-                      />
-                    </div>
-                  </div>
-                  <div className="flex flex-1 flex-col gap-3 border-t-2 border-ink p-3 sm:p-4">
-                    <h3 className="break-words text-base font-semibold leading-snug">
-                      {template.name}
-                    </h3>
-                    <dl className="grid grid-cols-3 border-y border-border-subtle text-xs">
-                      <div className="py-2 pr-2">
-                        <dt className="text-ink-muted">Slots</dt>
-                        <dd className="mono-data mt-0.5 text-ink">
-                          {slotCount.toString().padStart(2, '0')}
-                        </dd>
-                      </div>
-                      <div className="border-l border-border-subtle px-2 py-2">
-                        <dt className="text-ink-muted">Shots</dt>
-                        <dd className="mono-data mt-0.5 text-ink">
-                          {shotCount.toString().padStart(2, '0')}
-                        </dd>
-                      </div>
-                      <div className="border-l border-border-subtle pl-2 py-2">
-                        <dt className="text-ink-muted">Size</dt>
-                        <dd className="mono-data mt-0.5 break-all text-ink">
-                          {template.width} × {template.height}
-                        </dd>
-                      </div>
-                    </dl>
-                    <div className="mt-auto grid grid-cols-2 gap-2">
-                      <Link
-                        to={`/admin/templates/${template.id}/edit`}
-                        className="btn btn-secondary px-2 text-xs"
-                      >
-                        <Icon name="edit" className="size-4" />
-                        Edit
-                      </Link>
-                      <Link
-                        to={`/photobooth/${template.id}`}
-                        className="btn btn-secondary px-2 text-xs"
-                      >
-                        <Icon name="camera" className="size-4" />
-                        Try
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => openDelete(template)}
-                        className="btn btn-danger col-span-2 px-2 text-xs"
-                      >
-                        <Icon name="delete" className="size-4" />
-                        Delete
-                      </button>
-                    </div>
-                  </div>
-                </StaggerLi>
-              )
-            })}
-          </ul>
-          </Stagger>
-        </section>
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-ink-muted">Updated</dt>
+                  <dd className="mono-data mt-0.5 text-ink">
+                    {formatDate(selectedTemplate.updatedAt)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-ink-muted">Slots</dt>
+                  <dd className="mono-data mt-0.5 text-ink">
+                    {selectedTemplate.slots.length.toString().padStart(2, '0')}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-ink-muted">Shots</dt>
+                  <dd className="mono-data mt-0.5 text-ink">
+                    {shotsForSlots(selectedTemplate.slots.length)
+                      .toString()
+                      .padStart(2, '0')}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <div className="shrink-0 border-t-2 border-ink bg-surface p-3">
+              <div className="grid grid-cols-2 gap-2">
+                <Link
+                  to={`/admin/templates/${selectedTemplate.id}/edit`}
+                  className="btn btn-secondary min-h-11 w-full px-3 text-xs"
+                >
+                  <Icon name="edit" className="size-4" />
+                  Edit
+                </Link>
+                <Link
+                  to={`/photobooth/${selectedTemplate.id}`}
+                  className="btn btn-secondary min-h-11 w-full px-3 text-xs"
+                >
+                  <Icon name="camera" className="size-4" />
+                  Try
+                </Link>
+              </div>
+              <button
+                type="button"
+                onClick={() => openDelete(selectedTemplate)}
+                disabled={Boolean(pendingDelete)}
+                className="btn btn-danger mt-2 min-h-11 w-full px-3 text-xs"
+              >
+                <Icon name="delete" className="size-4" />
+                Delete
+              </button>
+            </div>
+          </div>
+        </DetailModal>
       )}
 
       <ConfirmDialog
